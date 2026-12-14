@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Simulator sound bench</title>
+<meta name="claude:search" content="A listening bench for synthesised engine sounds: pick an engine, start it, rev it with a pedal or hold it at any rpm and load, and play every rendered clip. Dark workshop look with a big rev counter, pedal and clip list. Also called an engine sound board or engine sound tester.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16181a;--panel:#202326;--line:#33383d;--ink:#eceae4;--dim:#a7a49c;--olive:#6f7a3a;--amber:#f2a33a;--red:#d9503f}
+:root[data-theme=light]{color-scheme:light;--bg:#e9e6dc;--panel:#f6f4ee;--line:#cfcabc;--ink:#1d1f21;--dim:#5b5953;--olive:#55602a;--amber:#b86e08;--red:#b33a2c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:26px;margin-bottom:8px}
+header{background:var(--olive);color:#f4f2ea;padding:20px 16px 18px}
+header p{margin:6px 0 0;max-width:70ch;color:#e6e3d6}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+nav button{font:600 15px Barlow,sans-serif;min-height:44px;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#1a1a1a}
+nav button small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:820px){.bench{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.facts{color:var(--dim);margin:0 0 12px}
+.gauge{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px}
+.gauge .big{font-size:clamp(56px,9vw,96px);color:var(--amber);font-variant-numeric:tabular-nums}
+.gauge span{color:var(--dim);font-size:18px}
+.track{position:relative;height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 14px}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--amber);width:0}
+.track b{position:absolute;top:0;bottom:0;width:3px;background:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.btn{font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.02em;min-height:48px;padding:8px 18px;border-radius:8px;border:0;cursor:pointer;background:var(--line);color:var(--ink)}
+.btn.go{background:var(--olive);color:#fff}.btn.stop{background:var(--red);color:#fff}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn.pedal{flex:1 1 220px;min-height:72px;font-size:22px;background:#3c4146;color:#fff;touch-action:none;user-select:none}
+.btn.pedal.down{background:var(--amber);color:#1a1a1a}
+label{display:block;font-weight:600;margin-top:12px}
+label output{float:right;font-weight:400;color:var(--dim)}
+input[type=range]{width:100%;height:44px;accent-color:var(--amber)}
+.mode{display:flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content;max-width:100%}
+.mode button{font:600 15px Barlow,sans-serif;min-height:44px;padding:6px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{color:var(--dim);font-size:14px;margin:8px 0 0}
+.status{min-height:24px;color:var(--dim);font-size:15px}
+.mix{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:4px 10px;align-items:center;font-size:14px;color:var(--dim)}
+.mix div{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.mix div i{display:block;height:100%;background:var(--olive)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.clip{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.clip button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--olive);color:#fff;font-size:16px;cursor:pointer}
+.clip button.on{background:var(--amber);color:#111}
+.clip span{font-size:14px;line-height:1.25}.clip small{display:block;color:var(--dim)}
+h3{font:600 16px Barlow,sans-serif;margin:16px 0 8px;color:var(--dim)}
+footer{color:var(--dim);font-size:14px;padding:12px 0 40px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Engine Simulator sound bench</h1>
+<p>Every Dead Iron engine synthesised by Engine Simulator (community edition), built from the game's own cylinders, idle and governed speed. Start one, rev it on the pedal, or hold it at any rpm and load. Nothing here is in the game.</p>
+</div></header>
+<main class="wrap">
+<nav id="engines" aria-label="Engines"></nav>
+<section class="bench">
+ <div class="card">
+  <h2 id="ename">Loading…</h2>
+  <p class="facts" id="efacts"></p>
+  <div class="gauge"><span class="big" id="rpm">0</span><span>rpm</span></div>
+  <div class="track" aria-hidden="true"><i id="bar"></i><b id="gov"></b></div>
+  <div class="row">
+   <button class="btn go" id="start">Start engine</button>
+   <button class="btn stop" id="stop" disabled>Switch off</button>
+   <button class="btn" id="auto" disabled>Rev it for me</button>
+  </div>
+  <div class="status" id="status" aria-live="polite">Pick an engine, then Start engine.</div>
+  <div class="row"><button class="btn pedal" id="pedal" disabled>Hold for throttle (or Space)</button></div>
+  <label for="pedalAmt">Pedal when held <output id="pedalOut">100%</output></label>
+  <input type="range" id="pedalAmt" min="10" max="100" value="100">
+ </div>
+ <div class="card">
+  <div class="mode" role="group" aria-label="Control mode"><button id="mFree" aria-pressed="true">Free rev (pedal)</button><button id="mHold" aria-pressed="false">Hold rpm and load</button></div>
+  <label for="rpmSet">Rpm <output id="rpmOut"></output></label>
+  <input type="range" id="rpmSet" min="500" max="3500" value="600" disabled>
+  <label for="loadSet">Load <output id="loadOut">coasting</output></label>
+  <input type="range" id="loadSet" min="0" max="100" value="0" disabled>
+  <p class="note">Load: 0 = coasting (no fuel, the truck pushing the engine), 50 = part load, 100 = full load pulling. In free rev the load follows the pedal.</p>
+  <h3>What's playing</h3>
+  <div class="mix" id="mix"></div>
+ </div>
+</section>
+<section class="card" style="margin-bottom:20px">
+ <h2>Every clip</h2>
+ <p class="note">At their in-game levels (louder with revs). Loops repeat until pressed again.</p>
+ <div id="cliplist"></div>
+</section>
+<footer id="foot"></footer>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA = null, eng = null, ctx = null, bufs = {}, voices = {}, master = null;
+let running = false, rpm = 0, pedal = 0, held = false, mode = 'free', autoT = 0, startT = 0, phase = 'off';
+let preview = null;
+const LAYERS = ['idle', 'coast', 'part', 'full'];
+
+async function boot() {
+  const r = await fetch('data/engines.json');
+  DATA = await r.json();
+  $('engines').innerHTML = DATA.engines.map((e, i) =>
+    `<button data-i="${i}" aria-pressed="false">${esc(e.label)}<small>${e.cylinders} cyl ${esc(e.fuel)}, ${e.litres} L</small></button>`).join('');
+  $('engines').onclick = ev => { const b = ev.target.closest('button'); if (b) pick(+b.dataset.i); };
+  $('foot').textContent = DATA.about;
+  let start = 0; try { start = Math.max(0, DATA.engines.findIndex(e => e.id === localStorage.getItem('esb-engine'))); } catch (e) {}
+  const h = location.hash.slice(1); const hi = DATA.engines.findIndex(e => e.id === h); if (hi >= 0) start = hi;
+  pick(start);
+}
+
+function pick(i) {
+  stopAll();
+  eng = DATA.engines[i];
+  try { localStorage.setItem('esb-engine', eng.id); } catch (e) {}
+  [...$('engines').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
+  $('ename').textContent = eng.label;
+  $('efacts').textContent = `${eng.style}. ${eng.cylinders} cylinders, ${eng.litres} litres, ${eng.fuel}; idles at ${eng.idleRpm} rpm, governed at ${eng.maxRpm} rpm (both from the game).`;
+  $('rpmSet').min = eng.idleRpm; $('rpmSet').max = eng.maxRpm; $('rpmSet').value = eng.idleRpm;
+  $('gov').style.left = '100%';
+  bufs = {}; rpm = 0; draw();
+  const groups = [['Starting and stopping', c => ['crank','startup','catch','shutdown','idle'].includes(c.name)],
+    ['Full load loops', c => c.layer === 'full'], ['Part load loops', c => c.layer === 'part'], ['Coasting loops', c => c.layer === 'coast'],
+    ['Top, revs and sweeps', c => ['limiter','rev_blip','sweep_onload_up','sweep_offload_down'].includes(c.name)]];
+  const nice = {crank:'Crank (no fuel)', startup:'Startup: crank, catch, settle', catch:'Catch', shutdown:'Switch off', idle:'Idle', limiter:'Governor at the top, no load', rev_blip:'Free rev blip', sweep_onload_up:'Sweep up, full load', sweep_offload_down:'Sweep down, coasting'};
+  $('cliplist').innerHTML = groups.map(([t, f]) => `<h3>${t}</h3><div class="clips">` + eng.clips.filter(f).map(c =>
+    `<div class="clip"><button data-c="${esc(c.name)}" aria-label="Play ${esc(c.name)}">▶</button><span>${esc(nice[c.name] || (Math.round(c.rpm) + ' rpm'))}<small>${c.kind === 'loop' ? 'loop' : c.seconds + ' s'}${c.kind === 'loop' && !nice[c.name] ? '' : ', ' + Math.round(c.rpm) + ' rpm avg'}</small></span></div>`).join('') + '</div>').join('');
+  $('status').textContent = 'Press Start engine. The first start loads the sounds.';
+}
+
+$('cliplist').onclick = async ev => {
+  const b = ev.target.closest('button[data-c]'); if (!b) return;
+  await audio();
+  const wasOn = b.classList.contains('on');
+  if (preview) { try { preview.src.stop(); } catch (e) {} preview.btn.classList.remove('on'); preview.btn.textContent = '▶'; preview = null; }
+  if (wasOn) return;
+  const c = eng.clips.find(x => x.name === b.dataset.c);
+  const buf = await load(c);
+  const s = ctx.createBufferSource(); s.buffer = buf.buffer;
+  if (c.kind === 'loop') { s.loop = true; s.loopStart = buf.a; s.loopEnd = buf.b; }
+  s.connect(master); s.start(0, buf.a);
+  b.classList.add('on'); b.textContent = '■';
+  preview = { src: s, btn: b };
+  s.onended = () => { if (preview && preview.src === s) { b.classList.remove('on'); b.textContent = '▶'; preview = null; } };
+};
+
+async function audio() {
+  if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
+  if (ctx.state === 'suspended') await ctx.resume();
+}
+
+// MP3 adds the encoder's delay at the start; the loop's true length is in the data
+async function load(c) {
+  if (bufs[c.name]) return bufs[c.name];
+  const r = await fetch(eng.dir + c.file);
+  const buffer = await ctx.decodeAudioData(await r.arrayBuffer());
+  const sr = buffer.sampleRate;
+  let a = 0, b = buffer.duration;
+  if (c.loop) {
+    const n = c.loop.length * sr / 44100;
+    const extra = buffer.length - n;
+    const delay = extra > 200 ? Math.min(extra, 1105 * sr / 44100) : 0;
+    a = delay / sr; b = (delay + n) / sr;
+  }
+  return (bufs[c.name] = { buffer, a, b });
+}
+
+async function loadAll() {
+  const need = eng.clips.filter(c => c.kind === 'loop' || ['startup', 'shutdown'].includes(c.name));
+  let done = 0;
+  await Promise.all(need.map(c => load(c).then(() => { $('status').textContent = `Loading sounds ${++done} of ${need.length}…`; })));
+}
+
+function makeVoices() {
+  voices = {};
+  for (const c of eng.clips.filter(c => c.kind === 'loop' && (LAYERS.includes(c.layer)))) {
+    const b = bufs[c.name];
+    const s = ctx.createBufferSource(); s.buffer = b.buffer; s.loop = true; s.loopStart = b.a; s.loopEnd = b.b;
+    const g = ctx.createGain(); g.gain.value = 0;
+    s.connect(g).connect(master); s.start(0, b.a + Math.random() * (b.b - b.a) * 0.9);
+    voices[c.name] = { s, g, c };
+  }
+}
+
+let oneshot = null;
+function playOne(name, when = 0) {
+  const b = bufs[name]; const s = ctx.createBufferSource(); s.buffer = b.buffer; s.connect(master); s.start(ctx.currentTime + when); oneshot = s; return s;
+}
+
+$('start').onclick = async () => {
+  await audio();
+  if (running) return;
+  $('start').disabled = true;
+  await loadAll();
+  const st = eng.clips.find(c => c.name === 'startup');
+  playOne('startup');
+  makeVoices();
+  running = true; phase = 'starting'; startT = ctx.currentTime;
+  // Hand over from the startup clip to the live loops after it has settled
+  const handover = Math.max((st.events.catch || 1) + 1.6, st.seconds - 0.6);
+  startT = ctx.currentTime + handover;
+  $('status').textContent = `Cranking ${eng.crankSeconds} s on the starter, then fuel on…`;
+  $('stop').disabled = false; $('pedal').disabled = false; $('auto').disabled = false;
+  $('rpmSet').disabled = mode !== 'hold'; $('loadSet').disabled = mode !== 'hold';
+};
+
+$('stop').onclick = () => {
+  if (!running) return;
+  if (phase === 'run') playOne('shutdown');
+  stopVoices(0.25);
+  running = false; phase = 'off'; autoT = 0;
+  $('status').textContent = 'Switched off.';
+  $('start').disabled = false; $('stop').disabled = true; $('pedal').disabled = true; $('auto').disabled = true;
+  $('rpmSet').disabled = true; $('loadSet').disabled = true;
+};
+
+function stopVoices(fade) {
+  for (const v of Object.values(voices)) { try { v.g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3); v.s.stop(ctx.currentTime + fade + 0.1); } catch (e) {} }
+  voices = {};
+}
+function stopAll() {
+  if (ctx) { stopVoices(0.05); if (oneshot) try { oneshot.stop(); } catch (e) {} if (preview) try { preview.src.stop(); } catch (e) {} }
+  running = false; phase = 'off'; autoT = 0; preview = null;
+  $('start').disabled = false; $('stop').disabled = true; $('pedal').disabled = true; $('auto').disabled = true;
+}
+
+// Pedal: pointer, touch and Space
+const pd = $('pedal');
+const down = v => { held = v; pd.classList.toggle('down', v); };
+pd.addEventListener('pointerdown', e => { e.preventDefault(); pd.setPointerCapture(e.pointerId); down(true); });
+pd.addEventListener('pointerup', () => down(false)); pd.addEventListener('pointercancel', () => down(false));
+addEventListener('keydown', e => { if (e.code === 'Space' && running && mode === 'free' && !e.repeat) { e.preventDefault(); down(true); } });
+addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); down(false); } });
+$('pedalAmt').oninput = () => $('pedalOut').textContent = $('pedalAmt').value + '%';
+$('auto').onclick = () => { if (running) { autoT = performance.now(); setMode('free'); } };
+
+function setMode(m) {
+  mode = m;
+  $('mFree').setAttribute('aria-pressed', m === 'free'); $('mHold').setAttribute('aria-pressed', m === 'hold');
+  $('rpmSet').disabled = !(running && m === 'hold'); $('loadSet').disabled = !(running && m === 'hold');
+  if (m === 'hold') { $('rpmSet').value = Math.round(rpm || eng.idleRpm); autoT = 0; }
+}
+$('mFree').onclick = () => setMode('free'); $('mHold').onclick = () => setMode('hold');
+$('loadSet').oninput = () => { const v = +$('loadSet').value; $('loadOut').textContent = v < 15 ? 'coasting' : v < 65 ? 'part load' : 'full load'; };
+
+// Weights for the two loops either side of rpm in one layer, equal power
+function pair(layer, r) {
+  const l = eng.layers[layer]; if (!l || !l.length) return [];
+  if (r <= l[0].rpm) return [[l[0], 1]];
+  for (let i = 0; i < l.length - 1; i++) if (r <= l[i + 1].rpm) {
+    const t = (r - l[i].rpm) / (l[i + 1].rpm - l[i].rpm);
+    return [[l[i], Math.cos(t * Math.PI / 2)], [l[i + 1], Math.sin(t * Math.PI / 2)]];
+  }
+  return [[l[l.length - 1], 1]];
+}
+
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (running && eng) {
+    const idle = eng.idleRpm, top = eng.maxRpm;
+    if (phase === 'starting') {
+      rpm = idle;
+      if (ctx.currentTime >= startT) { phase = 'run'; $('status').textContent = mode === 'free' ? 'Running. Hold the pedal (or Space) to rev it.' : 'Running. Set the rpm and load.'; }
+    }
+    let load;
+    if (mode === 'hold') {
+      const want = +$('rpmSet').value; rpm += (want - rpm) * Math.min(1, dt * 4); load = +$('loadSet').value / 100;
+    } else {
+      let p = held ? +$('pedalAmt').value / 100 : 0;
+      if (autoT) { const t = (now - autoT) / 1000; p = t < 2.5 ? 1 : t < 5 ? 0 : t < 6 ? 0.6 : t < 8 ? 0 : t < 8.6 ? 1 : t < 11 ? 0 : (autoT = 0, 0); }
+      pedal += (p - pedal) * Math.min(1, dt * 10);
+      // Heavier engines spin up and down more slowly
+      const rate = 2.6 / Math.sqrt(Math.max(1, eng.litres));
+      const target = idle + pedal * (top - idle);
+      const k = target > rpm ? rate * (0.5 + pedal) : rate * 0.7;
+      rpm += (target - rpm) * Math.min(1, dt * k);
+      // Revving up pulls (load follows the pedal); falling back coasts
+      load = pedal;
+    }
+    if (phase === 'run') mixAt(rpm, load); else mixAt(idle, 0, true);
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+
+const want = {};
+function mixAt(r, load, silent) {
+  for (const k in want) want[k] = 0;
+  const idle = eng.idleRpm;
+  const nearIdle = Math.max(0, 1 - (r - idle) / 150);
+  const low = 1 - Math.min(1, load / 0.5), mid = load < 0.5 ? load / 0.5 : 2 - load / 0.5, high = Math.max(0, load / 0.5 - 1);
+  const parts = [['coast', low * (1 - nearIdle)], ['part', mid], ['full', high]];
+  if (nearIdle > 0 && low > 0) want.idle = low * nearIdle;
+  for (const [layer, w] of parts) if (w > 0) for (const [c, g] of pair(layer, r)) want[c.clip] = (want[c.clip] || 0) + Math.sqrt(w) * g;
+  if (want.idle) want.idle = Math.sqrt(want.idle);
+  const t = ctx.currentTime;
+  for (const v of Object.values(voices)) {
+    const w = silent ? 0 : (want[v.c.name] || 0);
+    v.g.gain.setTargetAtTime(w, t, 0.03);
+    const ref = v.c.name === 'idle' ? v.c.rpm : v.c.rpm;
+    v.s.playbackRate.setTargetAtTime(Math.max(0.5, Math.min(2, r / ref)), t, 0.03);
+  }
+  $('mix').innerHTML = Object.entries(want).filter(([, w]) => w > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 6)
+    .map(([k, w]) => `<span>${esc(k.replace('_0', ' ').replace('rpm', ''))}</span><div><i style="width:${Math.round(w * 100)}%"></i></div><span>${Math.round(w * 100)}%</span>`).join('');
+}
+
+function draw() {
+  if (!eng) return;
+  $('rpm').textContent = Math.round(rpm);
+  $('bar').style.width = Math.min(100, rpm / eng.maxRpm * 100) + '%';
+  $('rpmOut').textContent = $('rpmSet').value + ' rpm';
+}
+
+boot().catch(e => { $('status').textContent = 'Could not load the engine data: ' + e.message; });
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

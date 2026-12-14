@@ -1,0 +1,447 @@
+// Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// Open this file in the builder to change it there, or edit it here by hand.
+// engine-builder: {"version":1,"values":{"dieselIdleSpeed":500,"injection":"mechanical","dieselNoise":1.3,"exhaustRouting":"single","valves":"2","fuel":"diesel","impulseResponse":"mild_exhaust_0","limiterTime":0.15,"starterSpeed":160,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":108,"pipeLength":4500,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":6,"tireRadius":700,"rollingResistance":2943,"brakeForce":0,"name":"Dead Iron Colossus, big diesel V8","layout":"v8_cross_classic","bore":139.7,"stroke":121,"rodLength":211.8,"compression":15.5,"redline":2200,"revLimit":2290,"flywheel":67.3,"intakeDuration":200,"exhaustDuration":204,"intakeLift":15.4,"exhaustLift":14.7,"lobeSeparation":114,"throttleFlow":1270,"runnerLength":400,"plenumVolume":8.9,"primaryLength":871,"timingMaxRpm":1500,"mass":20000,"finalDrive":10,"gears":"7.9, 5.22, 3.45, 2.28, 1.51, 1","clutchTorque":4200}}
+
+import "engine_sim.mr"
+
+units units()
+constants constants()
+impulse_response_library ir_lib()
+label cycle(2 * 360 * units.deg)
+
+private node eb_dead_iron_colossus_big_diesel_v8_wires {
+    output wire1: ignition_wire();
+    output wire2: ignition_wire();
+    output wire3: ignition_wire();
+    output wire4: ignition_wire();
+    output wire5: ignition_wire();
+    output wire6: ignition_wire();
+    output wire7: ignition_wire();
+    output wire8: ignition_wire();
+}
+
+private node eb_dead_iron_colossus_big_diesel_v8_head {
+    input intake_camshaft;
+    input exhaust_camshaft;
+    input chamber_volume;
+    input intake_runner_volume: 395.8 * units.cc;
+    input intake_runner_cross_section_area: 30.0 * units.cm2;
+    input exhaust_runner_volume: 131.9 * units.cc;
+    input exhaust_runner_cross_section_area: 25.0 * units.cm2;
+    input flow_attenuation: 2.111;
+    input exhaust_flow_attenuation: 2.111;
+    input lift_scale: 1.6244;
+    input flip_display: false;
+    alias output __out: head;
+
+    function intake_flow(50 * units.thou)
+    intake_flow
+        .add_flow_sample(0 * lift_scale, 0 * flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 58 * flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 103 * flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 156 * flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 214 * flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 249 * flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 268 * flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 281 * flow_attenuation)
+
+    function exhaust_flow(50 * units.thou)
+    exhaust_flow
+        .add_flow_sample(0 * lift_scale, 0 * exhaust_flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 37 * exhaust_flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 72 * exhaust_flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 113 * exhaust_flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 160 * exhaust_flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 196 * exhaust_flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 222 * exhaust_flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 235 * exhaust_flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 245 * exhaust_flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 246 * exhaust_flow_attenuation)
+
+    generic_cylinder_head head(
+        chamber_volume: chamber_volume,
+        intake_runner_volume: intake_runner_volume,
+        intake_runner_cross_section_area: intake_runner_cross_section_area,
+        exhaust_runner_volume: exhaust_runner_volume,
+        exhaust_runner_cross_section_area: exhaust_runner_cross_section_area,
+        intake_port_flow: intake_flow,
+        exhaust_port_flow: exhaust_flow,
+        valvetrain: standard_valvetrain(
+            intake_camshaft: intake_camshaft,
+            exhaust_camshaft: exhaust_camshaft
+        ),
+        flip_display: flip_display
+    )
+}
+
+private node eb_dead_iron_colossus_big_diesel_v8_camshaft_0 {
+    input intake_lobe_profile;
+    input exhaust_lobe_profile;
+    input intake_lobe_center;
+    input exhaust_lobe_center;
+    input base_radius;
+    output intake_cam: _intake_cam;
+    output exhaust_cam: _exhaust_cam;
+
+    camshaft_parameters params(advance: 0.0, base_radius: base_radius)
+    camshaft _intake_cam(params, lobe_profile: intake_lobe_profile)
+    camshaft _exhaust_cam(params, lobe_profile: exhaust_lobe_profile)
+
+    label rot360(360 * units.deg)
+    _exhaust_cam
+        .add_lobe(rot360 - exhaust_lobe_center + 0.0 * units.deg) // cylinder 1
+        .add_lobe(rot360 - exhaust_lobe_center + 270.0 * units.deg) // cylinder 3
+        .add_lobe(rot360 - exhaust_lobe_center + 450.0 * units.deg) // cylinder 5
+        .add_lobe(rot360 - exhaust_lobe_center + 540.0 * units.deg) // cylinder 7
+    _intake_cam
+        .add_lobe(rot360 + intake_lobe_center + 0.0 * units.deg) // cylinder 1
+        .add_lobe(rot360 + intake_lobe_center + 270.0 * units.deg) // cylinder 3
+        .add_lobe(rot360 + intake_lobe_center + 450.0 * units.deg) // cylinder 5
+        .add_lobe(rot360 + intake_lobe_center + 540.0 * units.deg) // cylinder 7
+}
+
+private node eb_dead_iron_colossus_big_diesel_v8_camshaft_1 {
+    input intake_lobe_profile;
+    input exhaust_lobe_profile;
+    input intake_lobe_center;
+    input exhaust_lobe_center;
+    input base_radius;
+    output intake_cam: _intake_cam;
+    output exhaust_cam: _exhaust_cam;
+
+    camshaft_parameters params(advance: 0.0, base_radius: base_radius)
+    camshaft _intake_cam(params, lobe_profile: intake_lobe_profile)
+    camshaft _exhaust_cam(params, lobe_profile: exhaust_lobe_profile)
+
+    label rot360(360 * units.deg)
+    _exhaust_cam
+        .add_lobe(rot360 - exhaust_lobe_center + 630.0 * units.deg) // cylinder 2
+        .add_lobe(rot360 - exhaust_lobe_center + 180.0 * units.deg) // cylinder 4
+        .add_lobe(rot360 - exhaust_lobe_center + 360.0 * units.deg) // cylinder 6
+        .add_lobe(rot360 - exhaust_lobe_center + 90.0 * units.deg) // cylinder 8
+    _intake_cam
+        .add_lobe(rot360 + intake_lobe_center + 630.0 * units.deg) // cylinder 2
+        .add_lobe(rot360 + intake_lobe_center + 180.0 * units.deg) // cylinder 4
+        .add_lobe(rot360 + intake_lobe_center + 360.0 * units.deg) // cylinder 6
+        .add_lobe(rot360 + intake_lobe_center + 90.0 * units.deg) // cylinder 8
+}
+
+public node eb_dead_iron_colossus_big_diesel_v8_engine {
+    alias output __out: engine;
+
+    engine engine(
+        name: "Dead Iron Colossus, big diesel V8",
+        starter_torque: 643 * units.lb_ft,
+        starter_speed: 160 * units.rpm,
+        redline: 2200 * units.rpm,
+        dyno_min_speed: 440 * units.rpm,
+        dyno_max_speed: 2200 * units.rpm,
+        fuel: fuel(
+            name: "Diesel",
+            molecular_mass: 167.3 * units.g,
+            energy_density: 45.68 * units.kJ / units.g,
+            density: 845.0 * units.g / units.L,
+            molecular_afr: 17.75,
+            max_burning_efficiency: 0.8,
+            burning_efficiency_randomness: 0.5,
+            max_turbulence_effect: 2.0,
+            max_dilution_effect: 10.0
+        ),
+        throttle_gamma: 1.0,
+        hf_gain: 0.01,
+        noise: 1.0,
+        jitter: 0.4,
+        simulation_frequency: 10000
+    )
+
+    eb_dead_iron_colossus_big_diesel_v8_wires wires()
+
+    label bore(139.7 * units.mm)
+    label stroke(121.0 * units.mm)
+    label rod_length(211.8 * units.mm)
+    label rod_mass(1968 * units.g)
+    label compression_height(53.09 * units.mm)
+    label crank_mass(28.14 * units.kg)
+    label flywheel_mass(67.3 * units.kg)
+    label flywheel_radius(7 * units.inch)
+
+    label crank_moment(disk_moment_of_inertia(mass: crank_mass, radius: stroke / 2))
+    label flywheel_moment(disk_moment_of_inertia(mass: flywheel_mass, radius: flywheel_radius))
+    label other_moment(disk_moment_of_inertia(mass: 12.0 * units.kg, radius: 6.0 * units.cm))
+
+    crankshaft c0(
+        throw: stroke / 2,
+        flywheel_mass: flywheel_mass,
+        mass: crank_mass,
+        friction_torque: 29.67 * units.lb_ft,
+        moment_of_inertia: crank_moment + flywheel_moment + other_moment,
+        position_x: 0.0,
+        position_y: 0.0,
+        tdc: 90 * units.deg
+    )
+
+    // Firing order 1-8-4-3-6-5-7-2
+    rod_journal rj1(angle: 315.0 * units.deg)
+    rod_journal rj2(angle: 315.0 * units.deg)
+    rod_journal rj3(angle: 225.0 * units.deg)
+    rod_journal rj4(angle: 225.0 * units.deg)
+    rod_journal rj5(angle: 45.0 * units.deg)
+    rod_journal rj6(angle: 45.0 * units.deg)
+    rod_journal rj7(angle: 135.0 * units.deg)
+    rod_journal rj8(angle: 135.0 * units.deg)
+    c0
+        .add_rod_journal(rj1)
+        .add_rod_journal(rj2)
+        .add_rod_journal(rj3)
+        .add_rod_journal(rj4)
+        .add_rod_journal(rj5)
+        .add_rod_journal(rj6)
+        .add_rod_journal(rj7)
+        .add_rod_journal(rj8)
+
+    piston_parameters piston_params(
+        mass: 1072 * units.g,
+        compression_height: compression_height,
+        wrist_pin_position: 0.0,
+        displacement: 0.0
+    )
+
+    connecting_rod_parameters cr_params(
+        mass: rod_mass,
+        moment_of_inertia: rod_moment_of_inertia(mass: rod_mass, length: rod_length),
+        center_of_mass: 0.0,
+        length: rod_length
+    )
+
+    cylinder_bank_parameters bank_params(
+        bore: bore,
+        deck_height: stroke / 2 + rod_length + compression_height
+    )
+
+    intake intake(
+        plenum_volume: 8.9 * units.L,
+        plenum_cross_section_area: 118.7 * units.cm2,
+        intake_flow_rate: k_carb(1270.0),
+        runner_flow_rate: k_carb(285.6),
+        runner_length: 400.0 * units.mm,
+        idle_flow_rate: k_carb(0.0),
+        molecular_afr: 23.0,
+        idle_throttle_plate_position: 0.997,
+        velocity_decay: 0.5
+    )
+
+    exhaust_system_parameters es_params(
+        outlet_flow_rate: k_carb(1000.0),
+        primary_tube_length: 871.0 * units.mm,
+        primary_flow_rate: k_carb(550.8),
+        collector_cross_section_area: circle_area(54.0 * units.mm),
+        velocity_decay: 1.0
+    )
+
+    exhaust_system exhaust0(
+        es_params,
+        length: 4500.0 * units.mm,
+        audio_volume: 1.0,
+        impulse_response: ir_lib.mild_exhaust_0
+    )
+
+    harmonic_cam_lobe intake_lobe(
+        duration_at_50_thou: 200.0 * units.deg,
+        gamma: 1.1,
+        lift: 15.4 * units.mm,
+        steps: 100
+    )
+    harmonic_cam_lobe exhaust_lobe(
+        duration_at_50_thou: 204.0 * units.deg,
+        gamma: 1.1,
+        lift: 14.7 * units.mm,
+        steps: 100
+    )
+
+    eb_dead_iron_colossus_big_diesel_v8_camshaft_0 camshaft0(
+        intake_lobe_profile: intake_lobe,
+        exhaust_lobe_profile: exhaust_lobe,
+        intake_lobe_center: 114.0 * units.deg,
+        exhaust_lobe_center: 114.0 * units.deg,
+        base_radius: 27.9 * units.mm
+    )
+
+    cylinder_bank b0(bank_params, angle: -45.0 * units.deg)
+    b0
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.05)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj1,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire1,
+            primary_length: 30.0 * units.mm,
+            sound_attenuation: 0.95
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.1)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj3,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire3,
+            primary_length: 18.0 * units.mm,
+            sound_attenuation: 0.93
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.08)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj5,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire5,
+            primary_length: 18.0 * units.mm,
+            sound_attenuation: 0.95
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.05)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj7,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire7,
+            primary_length: 30.0 * units.mm,
+            sound_attenuation: 0.93
+        )
+        .set_cylinder_head(eb_dead_iron_colossus_big_diesel_v8_head(
+            chamber_volume: 127.91 * units.cc,
+            intake_camshaft: camshaft0.intake_cam,
+            exhaust_camshaft: camshaft0.exhaust_cam,
+            flip_display: false
+        ))
+    engine.add_cylinder_bank(b0)
+
+    eb_dead_iron_colossus_big_diesel_v8_camshaft_1 camshaft1(
+        intake_lobe_profile: intake_lobe,
+        exhaust_lobe_profile: exhaust_lobe,
+        intake_lobe_center: 114.0 * units.deg,
+        exhaust_lobe_center: 114.0 * units.deg,
+        base_radius: 27.9 * units.mm
+    )
+
+    cylinder_bank b1(bank_params, angle: 45.0 * units.deg)
+    b1
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.08)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj2,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire2,
+            primary_length: 30.0 * units.mm,
+            sound_attenuation: 1
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.05)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj4,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire4,
+            primary_length: 18.0 * units.mm,
+            sound_attenuation: 0.9
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.1)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj6,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire6,
+            primary_length: 18.0 * units.mm,
+            sound_attenuation: 1
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.08)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj8,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire8,
+            primary_length: 30.0 * units.mm,
+            sound_attenuation: 0.9
+        )
+        .set_cylinder_head(eb_dead_iron_colossus_big_diesel_v8_head(
+            chamber_volume: 127.91 * units.cc,
+            intake_camshaft: camshaft1.intake_cam,
+            exhaust_camshaft: camshaft1.exhaust_cam,
+            flip_display: true
+        ))
+    engine.add_cylinder_bank(b1)
+
+    engine.add_crankshaft(c0)
+
+    function timing_curve(1000 * units.rpm)
+    timing_curve
+        .add_sample(0 * units.rpm, 4.0 * units.deg)
+        .add_sample(500 * units.rpm, 4.0 * units.deg)
+        .add_sample(1000 * units.rpm, 4.0 * units.deg)
+        .add_sample(1500 * units.rpm, 16.0 * units.deg)
+        .add_sample(2000 * units.rpm, 16.0 * units.deg)
+        .add_sample(2500 * units.rpm, 16.0 * units.deg)
+        .add_sample(3000 * units.rpm, 16.0 * units.deg)
+        .add_sample(3500 * units.rpm, 16.0 * units.deg)
+        .add_sample(4000 * units.rpm, 16.0 * units.deg)
+
+    ignition_module ignition(
+        timing_curve: timing_curve,
+        rev_limit: 2290 * units.rpm,
+        limiter_duration: 0.15 * units.sec
+    )
+    ignition
+        .connect_wire(wires.wire1, 0.0 * units.deg)
+        .connect_wire(wires.wire8, 90.0 * units.deg)
+        .connect_wire(wires.wire4, 180.0 * units.deg)
+        .connect_wire(wires.wire3, 270.0 * units.deg)
+        .connect_wire(wires.wire6, 360.0 * units.deg)
+        .connect_wire(wires.wire5, 450.0 * units.deg)
+        .connect_wire(wires.wire7, 540.0 * units.deg)
+        .connect_wire(wires.wire2, 630.0 * units.deg)
+    engine.add_ignition_module(ignition)
+
+    diesel_injection injection(
+        idle_speed: 500 * units.rpm,
+        max_speed: 2290 * units.rpm,
+        pilot_injection: false,
+        combustion_noise: 1.3,
+        injector_noise: 1.3
+    )
+    engine.add_diesel_injection(injection)
+}
+
+private node eb_dead_iron_colossus_big_diesel_v8_vehicle {
+    alias output __out:
+        vehicle(
+            mass: 20000.0 * units.kg,
+            drag_coefficient: 0.8,
+            cross_sectional_area: 6.0 * units.m2,
+            diff_ratio: 10.0,
+            tire_radius: 700.0 * units.mm,
+            rolling_resistance: 2943.0 * units.N,
+            max_brake_force: 0.0 * units.N
+        );
+}
+
+private node eb_dead_iron_colossus_big_diesel_v8_transmission {
+    alias output __out:
+        transmission(max_clutch_torque: 4200.0 * units.Nm)
+            .add_gear(7.9)
+            .add_gear(5.22)
+            .add_gear(3.45)
+            .add_gear(2.28)
+            .add_gear(1.51)
+            .add_gear(1.0);
+}
+
+public node main {
+    set_engine(eb_dead_iron_colossus_big_diesel_v8_engine())
+    set_transmission(eb_dead_iron_colossus_big_diesel_v8_transmission())
+    set_vehicle(eb_dead_iron_colossus_big_diesel_v8_vehicle())
+}

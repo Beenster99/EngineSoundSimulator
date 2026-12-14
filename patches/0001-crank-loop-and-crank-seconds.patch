@@ -1,0 +1,130 @@
+diff --git a/include/game_audio/exporter.h b/include/game_audio/exporter.h
+index 912b059..c8946ab 100644
+--- a/include/game_audio/exporter.h
++++ b/include/game_audio/exporter.h
+@@ -24,6 +24,7 @@ namespace game_audio {
+         constexpr const char *RevBlip = "revs";
+         constexpr const char *Sweeps = "sweeps";
+         constexpr const char *Pulls = "pulls";     // not in the default set
++        constexpr const char *Crank = "crank";     // starter turning the engine with no fuel (loop); not in the default set
+     }
+ 
+     // Every group --clips accepts, and the ones rendered when it isn't given
+@@ -72,6 +73,10 @@ namespace game_audio {
+         double settleSeconds = 2.0;
+         double sweepSeconds = 12.0;
+ 
++        // Startup clip: seconds the starter turns the engine with the fuel
++        // (ignition) off before it is let fire. 0 = fire straight away.
++        double crankSeconds = 0.0;
++
+         std::set<std::string> clipGroups = defaultClipGroups();
+ 
+         Normalization normalization = Normalization::Loudness;
+diff --git a/src/game_audio/export_main.cpp b/src/game_audio/export_main.cpp
+index 8b22781..2dc480c 100644
+--- a/src/game_audio/export_main.cpp
++++ b/src/game_audio/export_main.cpp
+@@ -30,6 +30,8 @@ Input
+   --starter-rpm <rpm>      Starter cranking speed (default: the engine's own;
+                            real starters crank at about 200-300 rpm)
+   --crank-throttle <0-1>   Throttle held while cranking (default: 0)
++  --crank-seconds <s>      Startup clip: turn on the starter with no fuel
++                           for this long before letting it fire (default: 0)
+   --listener <position>    beside (default), behind, front or inside: the
+                            exhaust is at the back, the turbo and engine noise
+                            at the front; inside hears them through the body
+@@ -42,7 +44,9 @@ Output
+                              idle, onload, offload, limiter, startup,
+                              shutdown, revs, sweeps; and pulls (a full
+                              throttle run through gears 1 to 4, only
+-                             when asked for)
++                             when asked for) and crank (the starter
++                             turning it with no fuel, a loop; only when
++                             asked for)
+ 
+ RPM loops
+   --rpm-min <rpm>          Lowest loop RPM (default: engine dyno minimum)
+@@ -181,6 +185,7 @@ Misc
+             else if (arg == "--sim-frequency") ok = number(&o->session.simulationFrequency);
+             else if (arg == "--starter-rpm") ok = number(&o->session.starterRpm);
+             else if (arg == "--crank-throttle") ok = number(&o->session.crankThrottle);
++            else if (arg == "--crank-seconds") ok = number(&o->crankSeconds);
+             else if (arg == "--listener") {
+                 if (value == "beside") o->session.listenerPosition = 0;
+                 else if (value == "behind") o->session.listenerPosition = 1;
+diff --git a/src/game_audio/exporter.cpp b/src/game_audio/exporter.cpp
+index 3921bd7..9f4d6eb 100644
+--- a/src/game_audio/exporter.cpp
++++ b/src/game_audio/exporter.cpp
+@@ -307,9 +307,17 @@ namespace {
+         return recordSteadyLoop(session, options, false, clip);
+     }
+ 
+-    bool renderStartup(EngineSession &session, const game_audio::ExportOptions &, RenderedClip *clip) {
++    bool renderStartup(EngineSession &session, const game_audio::ExportOptions &options, RenderedClip *clip) {
+         // Short pre-roll so the starter engagement is not at sample 0.
+         session.advance(0.15, &clip->audio, &clip->telemetry);
++        if (options.crankSeconds > 0) {
++            // Turn the engine on the starter with no fuel first, as a real
++            // engine spins a few compressions before it catches.
++            session.setIgnition(false);
++            session.setThrottleImmediate(session.crankThrottle());
++            session.setStarter(true);
++            session.advance(options.crankSeconds, &clip->audio, &clip->telemetry);
++        }
+         if (!crankAndStart(session, &clip->audio, &clip->telemetry, &clip->error)) return false;
+         session.advance(2.0, &clip->audio, &clip->telemetry);
+ 
+@@ -317,6 +325,16 @@ namespace {
+         return true;
+     }
+ 
++    // The starter turning the engine with no fuel, as a seamless loop.
++    bool renderCrank(EngineSession &session, const game_audio::ExportOptions &options, RenderedClip *clip) {
++        session.setIgnition(false);
++        session.setThrottleImmediate(session.crankThrottle());
++        session.setStarter(true);
++        session.advance(1.0, nullptr, nullptr);
++        clip->spec.rpm = session.rpm();
++        return recordSteadyLoop(session, options, true, clip);
++    }
++
+     bool renderShutdown(EngineSession &session, const game_audio::ExportOptions &options, RenderedClip *clip) {
+         if (!crankAndStart(session, nullptr, nullptr, &clip->error)) return false;
+         session.advance(options.settleSeconds, nullptr, nullptr);
+@@ -479,6 +497,10 @@ namespace {
+             plan.push_back({ "startup", game_audio::groups::Startup, ClipKind::OneShot, "transient", 0.0, 0.0, 0.0 });
+         }
+ 
++        if (wants(game_audio::groups::Crank)) {
++            plan.push_back({ "crank", game_audio::groups::Crank, ClipKind::Loop, "crank", 0.0, 0.0, 0.0 });
++        }
++
+         if (wants(game_audio::groups::Shutdown)) {
+             plan.push_back({ "shutdown", game_audio::groups::Shutdown, ClipKind::OneShot, "transient", 0.0, 0.0, 0.0 });
+         }
+@@ -528,6 +550,7 @@ namespace {
+         else if (group == game_audio::groups::RevBlip) ok = renderRevBlip(*session, options, clip);
+         else if (group == game_audio::groups::Sweeps) ok = renderSweep(*session, options, clip);
+         else if (group == game_audio::groups::Pulls) ok = renderPull(*session, options, clip);
++        else if (group == game_audio::groups::Crank) ok = renderCrank(*session, options, clip);
+         else clip->error = "unknown clip group '" + group + "'";
+ 
+         if (session->unstable()) {
+@@ -761,6 +784,7 @@ namespace {
+ std::set<std::string> game_audio::allClipGroups() {
+     std::set<std::string> all = defaultClipGroups();
+     all.insert(groups::Pulls);
++    all.insert(groups::Crank);
+     return all;
+ }
+ 
+@@ -802,6 +826,7 @@ std::string game_audio::validateOptions(const ExportOptions &o) {
+         return "--sim-frequency must be at least 1000 Hz";
+     }
+     if (o.session.starterRpm < 0) return "--starter-rpm must not be negative";
++    if (o.crankSeconds < 0 || o.crankSeconds > 10) return "--crank-seconds must be within [0, 10]";
+     if (o.session.crankThrottle < 0 || o.session.crankThrottle > 1) return "--crank-throttle must be within [0, 1]";
+     return {};
+ }

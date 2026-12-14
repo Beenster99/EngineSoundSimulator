@@ -1,0 +1,757 @@
+{
+ "_about": "Engine facts copied from Dead Iron UE (Data/Sim/Vehicles) by tools/sync_game.py. Do not edit by hand.",
+ "commit": "100ab5bf18db89b6be009cbca0878bfab19d6632",
+ "vehicles": {
+  "carrier": {
+   "name": "Lomond Carrier: six-wheeled lorry with a deck and ramps",
+   "mass": 9500,
+   "wheelRadius": 0.61,
+   "gears": [
+    9.04,
+    5.82,
+    3.75,
+    2.41,
+    1.55,
+    1
+   ],
+   "axle": 6.9,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 6,
+    "idleRpm": 560,
+    "maxRpm": 2400,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      150,
+      170
+     ],
+     [
+      300,
+      330
+     ],
+     [
+      600,
+      500
+     ],
+     [
+      900,
+      640
+     ],
+     [
+      1300,
+      880
+     ],
+     [
+      1800,
+      840
+     ],
+     [
+      2300,
+      700
+     ],
+     [
+      2700,
+      520
+     ]
+    ],
+    "turbo": {
+     "gain": 0.55,
+     "spoolRpm": 800,
+     "fullRpm": 1300,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 330,
+     "freeRpm": 260,
+     "fireRpm": 120,
+     "fireTime": 0.7
+    },
+    "inertia": 2.6,
+    "peakTorque": {
+     "rpm": 1300,
+     "nm": 880
+    }
+   }
+  },
+  "colossus": {
+   "name": "Strathmore Colossus: ballast tractor",
+   "mass": 20000,
+   "wheelRadius": 0.7,
+   "gears": [
+    7.9,
+    5.22,
+    3.45,
+    2.28,
+    1.51,
+    1
+   ],
+   "axle": 12.3,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 8,
+    "idleRpm": 500,
+    "maxRpm": 2200,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      200,
+      400
+     ],
+     [
+      500,
+      950
+     ],
+     [
+      900,
+      1330
+     ],
+     [
+      1200,
+      1400
+     ],
+     [
+      1600,
+      1350
+     ],
+     [
+      2000,
+      1180
+     ],
+     [
+      2300,
+      850
+     ],
+     [
+      2500,
+      400
+     ]
+    ],
+    "turbo": {
+     "gain": 0,
+     "spoolRpm": 900,
+     "fullRpm": 1400,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 900,
+     "freeRpm": 250,
+     "fireRpm": 115,
+     "fireTime": 0.8
+    },
+    "inertia": 5,
+    "peakTorque": {
+     "rpm": 1200,
+     "nm": 1400
+    }
+   }
+  },
+  "drover": {
+   "name": "Wetherby Drover: six-wheeled forward-control wrecker with a crane",
+   "mass": 17500,
+   "wheelRadius": 0.64,
+   "gears": [
+    9.28,
+    5.95,
+    3.81,
+    2.44,
+    1.56,
+    1
+   ],
+   "axle": 7.24,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 6,
+    "idleRpm": 560,
+    "maxRpm": 2400,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      150,
+      250
+     ],
+     [
+      300,
+      480
+     ],
+     [
+      600,
+      730
+     ],
+     [
+      900,
+      940
+     ],
+     [
+      1300,
+      1160
+     ],
+     [
+      1800,
+      1080
+     ],
+     [
+      2300,
+      900
+     ],
+     [
+      2700,
+      680
+     ]
+    ],
+    "turbo": {
+     "gain": 0.5,
+     "spoolRpm": 800,
+     "fullRpm": 1300,
+     "rise": 0.85,
+     "fall": 1.7
+    },
+    "starter": {
+     "torque": 330,
+     "freeRpm": 260,
+     "fireRpm": 120,
+     "fireTime": 0.7
+    },
+    "inertia": 3.2,
+    "peakTorque": {
+     "rpm": 1300,
+     "nm": 1160
+    }
+   }
+  },
+  "gunner": {
+   "name": "Morvern Gunner: one-tonne forward-control gun tractor, V8 petrol",
+   "mass": 1924,
+   "wheelRadius": 0.61,
+   "gears": [
+    6.49,
+    4.07,
+    2.55,
+    1.6,
+    1
+   ],
+   "axle": 8.87,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 6,
+    "idleRpm": 560,
+    "maxRpm": 2700,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      150,
+      145
+     ],
+     [
+      300,
+      335
+     ],
+     [
+      600,
+      465
+     ],
+     [
+      1000,
+      535
+     ],
+     [
+      1400,
+      560
+     ],
+     [
+      2000,
+      510
+     ],
+     [
+      2600,
+      410
+     ],
+     [
+      3000,
+      300
+     ]
+    ],
+    "turbo": {
+     "gain": 0,
+     "spoolRpm": 900,
+     "fullRpm": 1400,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 330,
+     "freeRpm": 260,
+     "fireRpm": 120,
+     "fireTime": 0.7
+    },
+    "inertia": 2,
+    "peakTorque": {
+     "rpm": 1400,
+     "nm": 560
+    }
+   }
+  },
+  "ranger": {
+   "name": "Ranger: ex-army 4x4 cargo truck (the first truck)",
+   "mass": 7000,
+   "wheelRadius": 0.61,
+   "gears": [
+    6.49,
+    4.07,
+    2.55,
+    1.6,
+    1
+   ],
+   "axle": 8.87,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 6,
+    "idleRpm": 560,
+    "maxRpm": 2700,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      150,
+      145
+     ],
+     [
+      300,
+      335
+     ],
+     [
+      600,
+      465
+     ],
+     [
+      1000,
+      535
+     ],
+     [
+      1400,
+      560
+     ],
+     [
+      2000,
+      510
+     ],
+     [
+      2600,
+      410
+     ],
+     [
+      3000,
+      300
+     ]
+    ],
+    "turbo": {
+     "gain": 0,
+     "spoolRpm": 900,
+     "fullRpm": 1400,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 330,
+     "freeRpm": 260,
+     "fireRpm": 120,
+     "fireTime": 0.7
+    },
+    "inertia": 2,
+    "peakTorque": {
+     "rpm": 1400,
+     "nm": 560
+    }
+   }
+  },
+  "scout": {
+   "name": "Lochaber Scout: short-wheelbase utility 4x4",
+   "mass": 1600,
+   "wheelRadius": 0.4,
+   "gears": [
+    7,
+    4.33,
+    2.67,
+    1.65,
+    1.02
+   ],
+   "axle": 4.9,
+   "engine": {
+    "fuel": "petrol",
+    "cylinders": 4,
+    "idleRpm": 620,
+    "maxRpm": 3550,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      200,
+      60
+     ],
+     [
+      500,
+      128
+     ],
+     [
+      900,
+      212
+     ],
+     [
+      1400,
+      230
+     ],
+     [
+      1900,
+      222
+     ],
+     [
+      2300,
+      206
+     ],
+     [
+      2600,
+      186
+     ],
+     [
+      3000,
+      170
+     ],
+     [
+      3400,
+      150
+     ],
+     [
+      3800,
+      100
+     ]
+    ],
+    "turbo": {
+     "gain": 0,
+     "spoolRpm": 900,
+     "fullRpm": 1400,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 85,
+     "freeRpm": 300,
+     "fireRpm": 130,
+     "fireTime": 0.6
+    },
+    "inertia": 0.32,
+    "peakTorque": {
+     "rpm": 1400,
+     "nm": 230
+    }
+   },
+   "alternatives": {
+    "engineDiesel": {
+     "fuel": "diesel",
+     "cylinders": 4,
+     "idleRpm": 650,
+     "maxRpm": 3600,
+     "torqueCurve": [
+      [
+       0,
+       0
+      ],
+      [
+       200,
+       55
+      ],
+      [
+       500,
+       140
+      ],
+      [
+       900,
+       186
+      ],
+      [
+       1400,
+       210
+      ],
+      [
+       2200,
+       226
+      ],
+      [
+       2800,
+       218
+      ],
+      [
+       3500,
+       200
+      ],
+      [
+       3800,
+       150
+      ]
+     ],
+     "turbo": {
+      "gain": 0,
+      "spoolRpm": 900,
+      "fullRpm": 1400,
+      "rise": 0.7,
+      "fall": 1.5
+     },
+     "starter": {
+      "torque": 115,
+      "freeRpm": 290,
+      "fireRpm": 130,
+      "fireTime": 0.65
+     },
+     "inertia": 0.3,
+     "peakTorque": {
+      "rpm": 2200,
+      "nm": 226
+     }
+    }
+   }
+  },
+  "surveyor": {
+   "name": "Surveyor: six-wheeled Ranger with a jib",
+   "mass": 9800,
+   "wheelRadius": 0.61,
+   "gears": [
+    6.7,
+    4.16,
+    2.59,
+    1.61,
+    1
+   ],
+   "axle": 10.03,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 6,
+    "idleRpm": 560,
+    "maxRpm": 2400,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      150,
+      230
+     ],
+     [
+      300,
+      500
+     ],
+     [
+      600,
+      705
+     ],
+     [
+      900,
+      800
+     ],
+     [
+      1300,
+      830
+     ],
+     [
+      1800,
+      770
+     ],
+     [
+      2300,
+      640
+     ],
+     [
+      2700,
+      470
+     ]
+    ],
+    "turbo": {
+     "gain": 0,
+     "spoolRpm": 900,
+     "fullRpm": 1400,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 330,
+     "freeRpm": 260,
+     "fireRpm": 120,
+     "fireTime": 0.7
+    },
+    "inertia": 3,
+    "peakTorque": {
+     "rpm": 1300,
+     "nm": 830
+    }
+   }
+  },
+  "thane": {
+   "name": "Torridon Thane: tank (tracks as instanced road wheels and plates)",
+   "mass": 55000,
+   "wheelRadius": 0.4,
+   "gears": [
+    8.64,
+    5.61,
+    3.64,
+    2.37,
+    1.54,
+    1
+   ],
+   "axle": 6.6,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 6,
+    "idleRpm": 600,
+    "maxRpm": 2200,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      200,
+      600
+     ],
+     [
+      500,
+      1500
+     ],
+     [
+      900,
+      2300
+     ],
+     [
+      1400,
+      2650
+     ],
+     [
+      1800,
+      2620
+     ],
+     [
+      2100,
+      2540
+     ],
+     [
+      2300,
+      2100
+     ],
+     [
+      2500,
+      1100
+     ]
+    ],
+    "turbo": {
+     "gain": 0,
+     "spoolRpm": 900,
+     "fullRpm": 1400,
+     "rise": 0.7,
+     "fall": 1.5
+    },
+    "starter": {
+     "torque": 1500,
+     "freeRpm": 240,
+     "fireRpm": 110,
+     "fireTime": 0.8
+    },
+    "inertia": 7,
+    "peakTorque": {
+     "rpm": 1400,
+     "nm": 2650
+    }
+   }
+  },
+  "wayfarer": {
+   "name": "Kintail Wayfarer: four-door wagon, V8 diesel",
+   "mass": 1950,
+   "wheelRadius": 0.4,
+   "gears": [
+    6,
+    3.83,
+    2.45,
+    1.56,
+    1
+   ],
+   "axle": 3.6,
+   "engine": {
+    "fuel": "diesel",
+    "cylinders": 8,
+    "idleRpm": 600,
+    "maxRpm": 3200,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      200,
+      80
+     ],
+     [
+      500,
+      170
+     ],
+     [
+      900,
+      240
+     ],
+     [
+      1400,
+      300
+     ],
+     [
+      1900,
+      330
+     ],
+     [
+      2400,
+      322
+     ],
+     [
+      3000,
+      310
+     ],
+     [
+      3400,
+      260
+     ]
+    ],
+    "turbo": {
+     "gain": 0.3,
+     "spoolRpm": 1000,
+     "fullRpm": 1700,
+     "rise": 0.5,
+     "fall": 1.2
+    },
+    "starter": {
+     "torque": 120,
+     "freeRpm": 290,
+     "fireRpm": 130,
+     "fireTime": 0.65
+    },
+    "inertia": 0.45,
+    "peakTorque": {
+     "rpm": 1900,
+     "nm": 330
+    }
+   }
+  }
+ }
+}
