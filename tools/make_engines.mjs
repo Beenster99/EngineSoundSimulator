@@ -66,7 +66,8 @@ function values(c) {
         runnerLength: 400, plenumVolume: r1(Math.max(0.8, litres * 0.6)),
         primaryLength: Math.round(500 + litres * 25),
         collectorDiameter: Math.round(Math.min(150, 28 * Math.sqrt(litres))),
-        exhaustRouting: e.cylinders >= 8 && !diesel ? 'per_bank' : 'single',
+        // V8s get an exhaust per bank (their burble), as the stock V8s do
+        exhaustRouting: e.cylinders >= 8 ? 'per_bank' : 'single',
         timingMaxRpm: Math.round(maxRpm * 0.7 / 100) * 100,
         // The game's cranking speed (Sim: about 165 rpm healthy)
         starterSpeed: Math.max(100, Math.round(e.starter.freeRpm * 0.65 / 10) * 10),
@@ -78,9 +79,31 @@ function values(c) {
         dragCoefficient: 0.8, frontalArea: v.mass > 5000 ? 6 : 3.5,
         rollingResistance: Math.round(v.mass * 9.81 * 0.015),
         ...Object.fromEntries(Object.entries(c).filter(([k]) =>
-            !['id', 'vehicle', 'alternative', 'label', 'style', 'override', 'layout', 'bore', 'stroke'].includes(k)))
+            !['id', 'vehicle', 'alternative', 'label', 'style', 'override', 'layout', 'bore', 'stroke', 'knock'].includes(k)))
     };
     return { values: out, litres, e, v };
+}
+
+// The builder gives every cylinder an almost equal 12-30 mm primary, an open
+// outlet and identical bank pipes, which loses the note the stock engines
+// have. Rework it the way the stock ZIL-130 is built: primaries stepping up in
+// whole header spacings along each bank, a muffler volume and a restricted
+// outlet, and the second bank's pipe a little shorter than the first.
+function pipework(text, c, e) {
+    const banks = (text.match(/cylinder_bank b\d+\(/g) || []).length || 1;
+    const perBank = e.cylinders / banks;
+    const spacing = Math.round(c.bore * 1.6);
+    let n = 0;
+    text = text.replace(/primary_length: [\d.]+ \* units\.mm/g, () => {
+        const pos = n++ % perBank;
+        return `primary_length: ${spacing * (perBank - pos)} * units.mm`;
+    });
+    const litres = Math.PI / 4 * (c.bore / 10) ** 2 * (c.stroke / 10) * e.cylinders / 1000;
+    text = text.replace(/outlet_flow_rate: k_carb\(1000\.0\)/, `outlet_flow_rate: k_carb(${Math.round(250 + litres * 25)}.0)`);
+    text = text.replace(/(primary_flow_rate: k_carb\([\d.]+\)),\n(\s+)collector_cross_section_area: (.*),\n\s+velocity_decay: 1\.0/,
+        (m, pf, ind, cs) => `${pf},\n${ind}collector_cross_section_area: ${cs},\n${ind}velocity_decay: 0.8,\n${ind}volume: ${Math.round(8 + litres * 3)}.0 * units.L`);
+    text = text.replace(/(exhaust_system exhaust1\(\n\s+es_params,\n\s+length: )([\d.]+)/, (m, a, l) => a + (Number(l) * 0.96).toFixed(1));
+    return text;
 }
 
 const outDir = join(root, 'engines/mr');
@@ -91,7 +114,7 @@ for (const c of chars.engines) {
     const { values: val, litres, e } = values(c);
     const problems = builder.validate(val);
     if (problems.length) throw new Error(`${c.id}: ${JSON.stringify(problems)}`);
-    writeFileSync(join(outDir, `${c.id}.mr`), builder.generate(val));
+    writeFileSync(join(outDir, `${c.id}.mr`), pipework(builder.generate(val), c, e));
     summary.push({ id: c.id, label: c.label, style: c.style, fuel: e.fuel, cylinders: e.cylinders,
         litres: Math.round(litres * 100) / 100, idleRpm: e.idleRpm, maxRpm: e.maxRpm,
         starterRpm: val.starterSpeed, fireTime: e.starter.fireTime, gameTorquePeakNm: e.peakTorque.nm });

@@ -85,10 +85,35 @@ path. `--only scout,wayfarer` limits any step to some engines.
 
 ## Our change to Engine Simulator
 
-`patches/0001-crank-loop-and-crank-seconds.patch` adds to the exporter a
+`patches/0001-exporter-crank-and-knock.patch` adds to the exporter a
 `crank` clip (the starter turning the engine with no fuel, as a loop) and
 `--crank-seconds`, so the startup clip cranks for a while before the fuel
 goes on instead of catching at once.
+
+It also makes the diesel knock tunable. Stock Engine Simulator rings every
+diesel's combustion knock at a fixed 1.4 kHz and 3 kHz, which sounds like a
+small, light tick on a big truck engine. `--knock-hz`, `--knock-q`,
+`--knock-level` and `--tick-level` move the ring and set its weight and the
+injector tick level. Each diesel's `knock` in `engines/characters.json`
+sets these: the ring gets lower for bigger bores (about 480 Hz on the Scout
+diesel down to about 220 Hz on the Thane) and heavier, and the tick is kept
+quiet.
+
+## Exhaust pipework
+
+The engine builder gives every cylinder an almost equal primary pipe and an
+open outlet, so engines lose the note the stock engines have.
+`tools/make_engines.mjs` reworks the pipework the way the stock ZIL-130 is
+built:
+
+- Primaries step up in whole header spacings along each bank (1.6 x bore).
+- There is a muffler volume and a restricted outlet.
+- V8s, diesel V8s included, get one exhaust per bank, with the second bank's
+  pipe a little shorter than the first.
+
+Each engine has its own exhaust character (impulse response). The first
+renders used `mild_exhaust_0` on everything, which cut almost everything
+above 200 Hz, so every engine sounded muffled and alike.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 // Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
 // Open this file in the builder to change it there, or edit it here by hand.
-// engine-builder: {"version":1,"values":{"dieselIdleSpeed":620,"injection":"common_rail","dieselNoise":1,"exhaustRouting":"single","valves":"2","fuel":"gasoline","impulseResponse":"mild_exhaust_0","limiterTime":0.1,"starterSpeed":200,"camAdvance":0,"idleOpening":0.451,"exhaustVolume":1,"collectorDiameter":45,"pipeLength":2200,"timingIdle":6,"timingMax":30,"dragCoefficient":0.8,"frontalArea":3.5,"tireRadius":400,"rollingResistance":235,"brakeForce":0,"name":"Dead Iron Scout, petrol 4","layout":"inline4","bore":90.5,"stroke":88.9,"rodLength":155.6,"compression":7,"redline":3550,"revLimit":3760,"flywheel":10.7,"intakeDuration":206,"exhaustDuration":210,"intakeLift":10,"exhaustLift":9.5,"lobeSeparation":112,"throttleFlow":230,"runnerLength":400,"plenumVolume":1.4,"primaryLength":557,"timingMaxRpm":2500,"mass":1600,"finalDrive":4.9,"gears":"7, 4.33, 2.67, 1.65, 1.02","clutchTorque":690}}
+// engine-builder: {"version":1,"values":{"dieselIdleSpeed":620,"injection":"common_rail","dieselNoise":1,"exhaustRouting":"single","valves":"2","fuel":"gasoline","impulseResponse":"default_0","limiterTime":0.1,"starterSpeed":200,"camAdvance":0,"idleOpening":0.451,"exhaustVolume":1,"collectorDiameter":45,"pipeLength":2200,"timingIdle":6,"timingMax":30,"dragCoefficient":0.8,"frontalArea":3.5,"tireRadius":400,"rollingResistance":235,"brakeForce":0,"name":"Dead Iron Scout, petrol 4","layout":"inline4","bore":90.5,"stroke":88.9,"rodLength":155.6,"compression":7,"redline":3550,"revLimit":3760,"flywheel":10.7,"intakeDuration":206,"exhaustDuration":210,"intakeLift":10,"exhaustLift":9.5,"lobeSeparation":112,"throttleFlow":230,"runnerLength":400,"plenumVolume":1.4,"primaryLength":557,"timingMaxRpm":2500,"mass":1600,"finalDrive":4.9,"gears":"7, 4.33, 2.67, 1.65, 1.02","clutchTorque":690}}
 
 import "engine_sim.mr"
 
@@ -188,18 +188,19 @@ public node eb_dead_iron_scout_petrol_4_engine {
     )
 
     exhaust_system_parameters es_params(
-        outlet_flow_rate: k_carb(1000.0),
+        outlet_flow_rate: k_carb(307.0),
         primary_tube_length: 557.0 * units.mm,
         primary_flow_rate: k_carb(274.1),
         collector_cross_section_area: circle_area(22.5 * units.mm),
-        velocity_decay: 1.0
+        velocity_decay: 0.8,
+        volume: 15.0 * units.L
     )
 
     exhaust_system exhaust0(
         es_params,
         length: 2200.0 * units.mm,
         audio_volume: 1.0,
-        impulse_response: ir_lib.mild_exhaust_0
+        impulse_response: ir_lib.default_0
     )
 
     harmonic_cam_lobe intake_lobe(
@@ -232,7 +233,7 @@ public node eb_dead_iron_scout_petrol_4_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire1,
-            primary_length: 30.0 * units.mm,
+            primary_length: 580 * units.mm,
             sound_attenuation: 0.95
         )
         .add_cylinder(
@@ -242,7 +243,7 @@ public node eb_dead_iron_scout_petrol_4_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire2,
-            primary_length: 18.0 * units.mm,
+            primary_length: 435 * units.mm,
             sound_attenuation: 1
         )
         .add_cylinder(
@@ -252,7 +253,7 @@ public node eb_dead_iron_scout_petrol_4_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire3,
-            primary_length: 18.0 * units.mm,
+            primary_length: 290 * units.mm,
             sound_attenuation: 0.93
         )
         .add_cylinder(
@@ -262,7 +263,7 @@ public node eb_dead_iron_scout_petrol_4_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire4,
-            primary_length: 30.0 * units.mm,
+            primary_length: 145 * units.mm,
             sound_attenuation: 0.9
         )
         .set_cylinder_head(eb_dead_iron_scout_petrol_4_head(

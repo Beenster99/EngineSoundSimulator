@@ -33,10 +33,18 @@ def level(layer, rpm, idle, top):
     return lo + (hi - lo) * x
 
 
+def knock_args(eng):
+    """Diesel block knock tuning (our engine-sim patch): ring Hz, sharpness, levels."""
+    k = eng.get("knock")
+    if not k:
+        return []
+    return ["--knock-hz", str(k["hz"]), "--knock-q", str(k["q"]), "--knock-level", str(k["level"]), "--tick-level", str(k["tick"])]
+
+
 def run_export(eng, out, clips, extra, sim_hz):
     cmd = [engine_sim_bin("engine-sim-export"), "--script", str(ROOT / f"engines/mr/{eng['id']}.mr"),
            "--out", str(out), "--clips", clips, "--formats", "wav", "--sim-frequency", str(sim_hz),
-           "--starter-rpm", str(eng["starterRpm"]), "--seed", "1"] + extra
+           "--starter-rpm", str(eng["starterRpm"]), "--seed", "1"] + extra + knock_args(eng)
     print("  " + " ".join(cmd[1:3] + cmd[5:]), flush=True)
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:

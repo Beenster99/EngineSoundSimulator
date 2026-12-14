@@ -5,8 +5,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 git submodule update --init --recursive
 Push-Location engine-sim
-git apply --check ..\patches\0001-crank-loop-and-crank-seconds.patch 2>$null
-if ($LASTEXITCODE -eq 0) { git apply ..\patches\0001-crank-loop-and-crank-seconds.patch } else { Write-Host 'patch already applied' }
+git apply --check ..\patches\0001-exporter-crank-and-knock.patch 2>$null
+if ($LASTEXITCODE -eq 0) { git apply ..\patches\0001-exporter-crank-and-knock.patch } else { Write-Host 'patch already applied' }
 cmake -S . -B build -A x64 "-DCMAKE_TOOLCHAIN_FILE=$Vcpkg\scripts\buildsystems\vcpkg.cmake"
 cmake --build build --config Release --target engine-sim-export boost-probe
 Pop-Location

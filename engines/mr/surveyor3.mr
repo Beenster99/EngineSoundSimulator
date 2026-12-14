@@ -1,6 +1,6 @@
 // Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
 // Open this file in the builder to change it there, or edit it here by hand.
-// engine-builder: {"version":1,"values":{"dieselIdleSpeed":560,"injection":"mechanical","dieselNoise":1.8,"exhaustRouting":"single","valves":"2","fuel":"diesel","impulseResponse":"mild_exhaust_0","limiterTime":0.15,"starterSpeed":170,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":79,"pipeLength":3800,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":6,"tireRadius":610,"rollingResistance":1442,"brakeForce":0,"name":"Dead Iron Surveyor III (V3 pilot), multifuel 6","layout":"inline6","bore":115.8,"stroke":127,"rodLength":222.3,"compression":22,"redline":2400,"revLimit":2500,"flywheel":40.1,"intakeDuration":200,"exhaustDuration":204,"intakeLift":12.7,"exhaustLift":12.2,"lobeSeparation":114,"throttleFlow":750,"runnerLength":400,"plenumVolume":4.8,"primaryLength":701,"timingMaxRpm":1700,"mass":9800,"finalDrive":10,"gears":"6.7, 4.16, 2.59, 1.61, 1","clutchTorque":2490}}
+// engine-builder: {"version":1,"values":{"dieselIdleSpeed":560,"injection":"mechanical","dieselNoise":1.8,"exhaustRouting":"single","valves":"2","fuel":"diesel","impulseResponse":"sharp_0","limiterTime":0.15,"starterSpeed":170,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":79,"pipeLength":3800,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":6,"tireRadius":610,"rollingResistance":1442,"brakeForce":0,"name":"Dead Iron Surveyor III (V3 pilot), multifuel 6","layout":"inline6","bore":115.8,"stroke":127,"rodLength":222.3,"compression":22,"redline":2400,"revLimit":2500,"flywheel":40.1,"intakeDuration":200,"exhaustDuration":204,"intakeLift":12.7,"exhaustLift":12.2,"lobeSeparation":114,"throttleFlow":750,"runnerLength":400,"plenumVolume":4.8,"primaryLength":701,"timingMaxRpm":1700,"mass":9800,"finalDrive":10,"gears":"6.7, 4.16, 2.59, 1.61, 1","clutchTorque":2490}}
 
 import "engine_sim.mr"
 
@@ -205,18 +205,19 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
     )
 
     exhaust_system_parameters es_params(
-        outlet_flow_rate: k_carb(1000.0),
+        outlet_flow_rate: k_carb(451.0),
         primary_tube_length: 701.0 * units.mm,
         primary_flow_rate: k_carb(433.4),
         collector_cross_section_area: circle_area(39.5 * units.mm),
-        velocity_decay: 1.0
+        velocity_decay: 0.8,
+        volume: 32.0 * units.L
     )
 
     exhaust_system exhaust0(
         es_params,
         length: 3800.0 * units.mm,
         audio_volume: 1.0,
-        impulse_response: ir_lib.mild_exhaust_0
+        impulse_response: ir_lib.sharp_0
     )
 
     harmonic_cam_lobe intake_lobe(
@@ -249,7 +250,7 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire1,
-            primary_length: 42.0 * units.mm,
+            primary_length: 1110 * units.mm,
             sound_attenuation: 0.95
         )
         .add_cylinder(
@@ -259,7 +260,7 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire2,
-            primary_length: 30.0 * units.mm,
+            primary_length: 925 * units.mm,
             sound_attenuation: 1
         )
         .add_cylinder(
@@ -269,7 +270,7 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire3,
-            primary_length: 18.0 * units.mm,
+            primary_length: 740 * units.mm,
             sound_attenuation: 0.93
         )
         .add_cylinder(
@@ -279,7 +280,7 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire4,
-            primary_length: 18.0 * units.mm,
+            primary_length: 555 * units.mm,
             sound_attenuation: 0.9
         )
         .add_cylinder(
@@ -289,7 +290,7 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire5,
-            primary_length: 30.0 * units.mm,
+            primary_length: 370 * units.mm,
             sound_attenuation: 0.95
         )
         .add_cylinder(
@@ -299,7 +300,7 @@ public node eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_engine {
             intake: intake,
             exhaust_system: exhaust0,
             ignition_wire: wires.wire6,
-            primary_length: 42.0 * units.mm,
+            primary_length: 185 * units.mm,
             sound_attenuation: 1
         )
         .set_cylinder_head(eb_dead_iron_surveyor_iii_v3_pilot_multifuel_6_head(

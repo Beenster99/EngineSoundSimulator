@@ -1,3 +1,25 @@
+diff --git a/include/engine_noise_sound.h b/include/engine_noise_sound.h
+index 647bc36..95c7bd8 100644
+--- a/include/engine_noise_sound.h
++++ b/include/engine_noise_sound.h
+@@ -25,6 +25,17 @@ class EngineNoiseSound {
+         // One output sample from this sample's pressure rise and tick level
+         float render(float rise, float tick, const Settings &settings);
+ 
++        // Tuning shared by every instance (set once before rendering, e.g. by
++        // engine-sim-export --knock-hz): the block's two ring frequencies and
++        // their sharpness (Q), and the levels of the knock and injector ticks.
++        // Defaults are the stock sound.
++        struct Tuning {
++            float blockHz1 = 1400.0f, blockQ1 = 1.2f;
++            float blockHz2 = 3000.0f, blockQ2 = 2.5f, block2Level = 0.6f;
++            float knockLevel = 1.0f, tickLevel = 1.0f;
++        };
++        static Tuning tuning;
++
+     private:
+         synth_dsp::Bandpass m_blockBand1, m_blockBand2, m_tickBand, m_tickRing;
+         float m_tickEnvelope = 0;
 diff --git a/include/game_audio/exporter.h b/include/game_audio/exporter.h
 index 912b059..c8946ab 100644
 --- a/include/game_audio/exporter.h
@@ -21,20 +43,71 @@ index 912b059..c8946ab 100644
          std::set<std::string> clipGroups = defaultClipGroups();
  
          Normalization normalization = Normalization::Loudness;
+diff --git a/src/engine_noise_sound.cpp b/src/engine_noise_sound.cpp
+index 3844089..c811790 100644
+--- a/src/engine_noise_sound.cpp
++++ b/src/engine_noise_sound.cpp
+@@ -3,6 +3,8 @@
+ #include <algorithm>
+ #include <cmath>
+ 
++EngineNoiseSound::Tuning EngineNoiseSound::tuning;
++
+ float EngineNoiseSound::render(float rise, float tick, const Settings &settings) {
+     const float x = rise;
+     const float t = tick;
+@@ -15,8 +17,8 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
+     if (!m_filtersSet) {
+         // The block and head ring around 1.4 and 3 kHz; the injector's
+         // needle and solenoid click higher
+-        m_blockBand1.set(1400.0f, 1.2f, fs);
+-        m_blockBand2.set(3000.0f, 2.5f, fs);
++        m_blockBand1.set(tuning.blockHz1, tuning.blockQ1, fs);
++        m_blockBand2.set(tuning.blockHz2, tuning.blockQ2, fs);
+         m_tickBand.set(6500.0f, 2.0f, fs);
+         m_tickRing.set(3600.0f, 14.0f, fs);
+         m_filtersSet = true;
+@@ -25,7 +27,8 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
+     const float convAmount = settings.convolution;
+     const float gain = convAmount * settings.exhaustGain + (1 - convAmount);
+ 
+-    const float block = m_blockBand1.process(x) + 0.6f * m_blockBand2.process(x);
++    const float block = tuning.knockLevel
++        * (m_blockBand1.process(x) + tuning.block2Level * m_blockBand2.process(x));
+ 
+     // Ticks: a short burst on each injection start. The control channel
+     // ramps up over a few samples; the burst takes its peak.
+@@ -46,5 +49,5 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
+     }
+     ticks += 4.0f * m_tickRing.process(ring);
+ 
+-    return gain * (block + ticks);
++    return gain * (block + tuning.tickLevel * ticks);
+ }
 diff --git a/src/game_audio/export_main.cpp b/src/game_audio/export_main.cpp
-index 8b22781..2dc480c 100644
+index 8b22781..4c16018 100644
 --- a/src/game_audio/export_main.cpp
 +++ b/src/game_audio/export_main.cpp
-@@ -30,6 +30,8 @@ Input
+@@ -1,3 +1,4 @@
++#include "../../include/engine_noise_sound.h"
+ // engine-sim-export: renders a game-ready engine sound set (seamless RPM
+ // loops, transients and sweeps) from an engine-sim script, without opening
+ // the interactive application. See docs/game-audio-export.md.
+@@ -30,6 +31,13 @@ Input
    --starter-rpm <rpm>      Starter cranking speed (default: the engine's own;
                             real starters crank at about 200-300 rpm)
    --crank-throttle <0-1>   Throttle held while cranking (default: 0)
++  --knock-hz <hz>          Diesel block ring (the knock), second ring at 2.2x
++                           (default 1400; lower for a heavier clunk)
++  --knock-q <q>            Sharpness of that ring (default 1.2; lower = duller)
++  --knock-level <x>        Knock loudness (default 1)
++  --tick-level <x>         Injector tick loudness (default 1)
 +  --crank-seconds <s>      Startup clip: turn on the starter with no fuel
 +                           for this long before letting it fire (default: 0)
    --listener <position>    beside (default), behind, front or inside: the
                             exhaust is at the back, the turbo and engine noise
                             at the front; inside hears them through the body
-@@ -42,7 +44,9 @@ Output
+@@ -42,7 +50,9 @@ Output
                               idle, onload, offload, limiter, startup,
                               shutdown, revs, sweeps; and pulls (a full
                               throttle run through gears 1 to 4, only
@@ -45,11 +118,15 @@ index 8b22781..2dc480c 100644
  
  RPM loops
    --rpm-min <rpm>          Lowest loop RPM (default: engine dyno minimum)
-@@ -181,6 +185,7 @@ Misc
+@@ -181,6 +191,11 @@ Misc
              else if (arg == "--sim-frequency") ok = number(&o->session.simulationFrequency);
              else if (arg == "--starter-rpm") ok = number(&o->session.starterRpm);
              else if (arg == "--crank-throttle") ok = number(&o->session.crankThrottle);
 +            else if (arg == "--crank-seconds") ok = number(&o->crankSeconds);
++            else if (arg == "--knock-hz") { double v; ok = number(&v); EngineNoiseSound::tuning.blockHz1 = float(v); EngineNoiseSound::tuning.blockHz2 = float(v * 2.2); }
++            else if (arg == "--knock-q") { double v; ok = number(&v); EngineNoiseSound::tuning.blockQ1 = float(v); EngineNoiseSound::tuning.blockQ2 = float(v * 1.6); }
++            else if (arg == "--knock-level") { double v; ok = number(&v); EngineNoiseSound::tuning.knockLevel = float(v); }
++            else if (arg == "--tick-level") { double v; ok = number(&v); EngineNoiseSound::tuning.tickLevel = float(v); }
              else if (arg == "--listener") {
                  if (value == "beside") o->session.listenerPosition = 0;
                  else if (value == "behind") o->session.listenerPosition = 1;

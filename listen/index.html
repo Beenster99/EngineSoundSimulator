@@ -54,6 +54,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--amber)}
 .clip button.on{background:var(--amber);color:#111}
 .clip span{font-size:14px;line-height:1.25}.clip small{display:block;color:var(--dim)}
 h3{font:600 16px Barlow,sans-serif;margin:16px 0 8px;color:var(--dim)}
+.scopes{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;margin-bottom:20px;background:#0b0c0d;border:1px solid var(--line);border-radius:10px;padding:14px;color:#e8e2d0}
+@media(max-width:820px){.scopes{grid-template-columns:minmax(0,1fr)}}
+.scopes canvas{width:100%;height:190px;display:block;background:#050606;border:1px solid #2a2e31;border-radius:6px}
+.scopes h3{color:#b9b29c;margin:0 0 6px;font:600 14px Barlow,sans-serif}
+.info{font:14px/1.6 Barlow,sans-serif;color:#cfc8b3}.info b{color:#f2a33a;font-weight:600}
+.scol{display:grid;gap:12px}
 footer{color:var(--dim);font-size:14px;padding:12px 0 40px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
@@ -92,6 +98,16 @@ footer{color:var(--dim);font-size:14px;padding:12px 0 40px}
   <div class="mix" id="mix"></div>
  </div>
 </section>
+<section class="scopes" aria-label="Engine displays">
+ <div class="scol">
+  <div><h3>Tachometer</h3><canvas id="tach" style="height:230px"></canvas></div>
+  <div class="info" id="info"></div>
+ </div>
+ <div class="scol">
+  <div><h3>Oscilloscope: two engine cycles, locked to the firing (each cylinder's pulse should stand out)</h3><canvas id="scope" height="190"></canvas></div>
+  <div><h3>Spectrum, 20 Hz to 10 kHz (a muffled sound has almost nothing right of 500 Hz)</h3><canvas id="spec" height="190"></canvas></div>
+ </div>
+</section>
 <section class="card" style="margin-bottom:20px">
  <h2>Every clip</h2>
  <p class="note">At their in-game levels (louder with revs). Loops repeat until pressed again.</p>
@@ -105,7 +121,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let DATA = null, eng = null, ctx = null, bufs = {}, voices = {}, master = null;
 let running = false, rpm = 0, pedal = 0, held = false, mode = 'free', autoT = 0, startT = 0, phase = 'off';
-let preview = null;
+let preview = null, analyser = null;
 const LAYERS = ['idle', 'coast', 'part', 'full'];
 
 async function boot() {
@@ -127,6 +143,9 @@ function pick(i) {
   [...$('engines').children].forEach((b, j) => b.setAttribute('aria-pressed', j === i));
   $('ename').textContent = eng.label;
   $('efacts').textContent = `${eng.style}. ${eng.cylinders} cylinders, ${eng.litres} litres, ${eng.fuel}; idles at ${eng.idleRpm} rpm, governed at ${eng.maxRpm} rpm (both from the game).`;
+  $('info').innerHTML = [['Cylinders', eng.cylinders], ['Displacement', eng.litres + ' L'], ['Fuel', eng.fuel], ['Idle / governed', eng.idleRpm + ' / ' + eng.maxRpm + ' rpm'],
+    ['Exhaust sound (impulse response)', eng.exhaust || 'stock script'], ['Diesel knock', eng.knock ? eng.knock.hz + ' Hz ring, tick ' + eng.knock.tick : (eng.fuel === 'diesel' ? 'stock 1.4 / 3 kHz' : 'none')],
+    ['Firing rate now', '<span id="fire">0</span> pulses a second']].map(([k, v]) => `${k}: <b>${typeof v === 'string' && v.startsWith('<span') ? v : esc(v)}</b>`).join('<br>');
   $('rpmSet').min = eng.idleRpm; $('rpmSet').max = eng.maxRpm; $('rpmSet').value = eng.idleRpm;
   $('gov').style.left = '100%';
   bufs = {}; rpm = 0; draw();
@@ -134,7 +153,7 @@ function pick(i) {
     ['Full load loops', c => c.layer === 'full'], ['Part load loops', c => c.layer === 'part'], ['Coasting loops', c => c.layer === 'coast'],
     ['Top, revs and sweeps', c => ['limiter','rev_blip','sweep_onload_up','sweep_offload_down'].includes(c.name)]];
   const nice = {crank:'Crank (no fuel)', startup:'Startup: crank, catch, settle', catch:'Catch', shutdown:'Switch off', idle:'Idle', limiter:'Governor at the top, no load', rev_blip:'Free rev blip', sweep_onload_up:'Sweep up, full load', sweep_offload_down:'Sweep down, coasting'};
-  $('cliplist').innerHTML = groups.map(([t, f]) => `<h3>${t}</h3><div class="clips">` + eng.clips.filter(f).map(c =>
+  $('cliplist').innerHTML = groups.filter(([t, f]) => eng.clips.some(f)).map(([t, f]) => `<h3>${t}</h3><div class="clips">` + eng.clips.filter(f).map(c =>
     `<div class="clip"><button data-c="${esc(c.name)}" aria-label="Play ${esc(c.name)}">▶</button><span>${esc(nice[c.name] || (Math.round(c.rpm) + ' rpm'))}<small>${c.kind === 'loop' ? 'loop' : c.seconds + ' s'}${c.kind === 'loop' && !nice[c.name] ? '' : ', ' + Math.round(c.rpm) + ' rpm avg'}</small></span></div>`).join('') + '</div>').join('');
   $('status').textContent = 'Press Start engine. The first start loads the sounds.';
 }
@@ -156,7 +175,7 @@ $('cliplist').onclick = async ev => {
 };
 
 async function audio() {
-  if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); }
+  if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); analyser = ctx.createAnalyser(); analyser.fftSize = 16384; analyser.smoothingTimeConstant = 0.6; master.connect(analyser); }
   if (ctx.state === 'suspended') await ctx.resume();
 }
 
@@ -316,8 +335,45 @@ function mixAt(r, load, silent) {
     .map(([k, w]) => `<span>${esc(k.replace('_0', ' ').replace('rpm', ''))}</span><div><i style="width:${Math.round(w * 100)}%"></i></div><span>${Math.round(w * 100)}%</span>`).join('');
 }
 
+const fbuf = new Float32Array(16384), tbuf = new Float32Array(16384);
+function canvasFit(c) { const w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1; if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = Math.round(h * r); } const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); return [g, w, h]; }
+function drawTach() {
+  const [g, w, h] = canvasFit($('tach')); g.clearRect(0, 0, w, h);
+  const cx = w / 2, cy = h * 0.58, R = Math.min(w / 2, h * 0.55) - 8, top = Math.ceil(eng.maxRpm * 1.15 / 500) * 500;
+  const ang = v => Math.PI * 0.75 + (v / top) * Math.PI * 1.5;
+  g.lineWidth = 2; g.strokeStyle = '#3a3f43'; g.beginPath(); g.arc(cx, cy, R, ang(0), ang(top)); g.stroke();
+  g.strokeStyle = '#d9503f'; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, R - 3, ang(eng.maxRpm), ang(top)); g.stroke();
+  g.fillStyle = '#b9b29c'; g.font = '12px Barlow,sans-serif'; g.textAlign = 'center';
+  for (let v = 0; v <= top; v += 500) { const a = ang(v); g.strokeStyle = '#8a8574'; g.lineWidth = v % 1000 ? 1 : 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12)); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); if (v % 1000 === 0) g.fillText(v / 1000, cx + Math.cos(a) * (R - 26), cy + Math.sin(a) * (R - 26) + 4); }
+  const a = ang(Math.min(rpm, top)); g.strokeStyle = '#f2a33a'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6)); g.stroke();
+  g.fillStyle = '#f2a33a'; g.font = '700 26px "Barlow Condensed",sans-serif'; g.fillText(Math.round(rpm), cx, cy + R * 0.55); g.fillStyle = '#8a8574'; g.font = '12px Barlow,sans-serif'; g.fillText('x1000 rpm', cx, cy + R * 0.55 + 16);
+}
+function drawScopes() {
+  if (!analyser) return;
+  const sr = ctx.sampleRate;
+  // Oscilloscope over two engine cycles (720 degrees each), triggered on a rising edge
+  analyser.getFloatTimeDomainData(tbuf);
+  const r = Math.max(rpm, 100), cyc = Math.min(8000, Math.round(sr * 120 / r) * 2);
+  let start = 0, peak = 0; for (let i = 0; i < tbuf.length - cyc; i++) if (tbuf[i] > peak && i < tbuf.length - cyc - 1) { peak = tbuf[i]; start = i; if (i > tbuf.length - cyc - 2) break; }
+  let [g, w, h] = canvasFit($('scope')); g.clearRect(0, 0, w, h);
+  g.strokeStyle = '#22272b'; g.lineWidth = 1; for (let k = 0; k <= eng.cylinders * 2; k++) { const x = k / (eng.cylinders * 2) * w; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  let m = 1e-4; for (let i = 0; i < cyc; i++) m = Math.max(m, Math.abs(tbuf[start + i] || 0));
+  g.strokeStyle = '#7fd36b'; g.lineWidth = 1.5; g.beginPath();
+  for (let x = 0; x < w; x++) { const v = tbuf[start + Math.floor(x / w * cyc)] || 0; const y = h / 2 - v / m * h * 0.45; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+  // Spectrum, log frequency
+  analyser.getFloatFrequencyData(fbuf);
+  [g, w, h] = canvasFit($('spec')); g.clearRect(0, 0, w, h);
+  const lo = Math.log10(20), hi = Math.log10(10000), bin = sr / analyser.fftSize;
+  g.fillStyle = '#8a8574'; g.font = '11px Barlow,sans-serif';
+  for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) { const x = (Math.log10(f) - lo) / (hi - lo) * w; g.strokeStyle = '#22272b'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); g.fillText(f >= 1000 ? f / 1000 + 'k' : f, x + 2, h - 4); }
+  const x500 = (Math.log10(500) - lo) / (hi - lo) * w; g.fillStyle = 'rgba(242,163,58,.06)'; g.fillRect(x500, 0, w - x500, h);
+  g.strokeStyle = '#f2a33a'; g.lineWidth = 1.5; g.beginPath();
+  for (let x = 0; x < w; x++) { const f = 10 ** (lo + x / w * (hi - lo)); const v = fbuf[Math.min(fbuf.length - 1, Math.round(f / bin))]; const y = h - (Math.max(-110, Math.min(-10, v)) + 110) / 100 * h; x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
+}
 function draw() {
   if (!eng) return;
+  drawTach(); drawScopes();
+  if ($('fire')) $('fire').textContent = (rpm / 120 * eng.cylinders).toFixed(1);
   $('rpm').textContent = Math.round(rpm);
   $('bar').style.width = Math.min(100, rpm / eng.maxRpm * 100) + '%';
   $('rpmOut').textContent = $('rpmSet').value + ' rpm';

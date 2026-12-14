@@ -1,21 +1,226 @@
 {
  "_about": "One entry per synthesised engine, in render order. 'vehicle' names the Dead Iron UE vehicle whose engine facts (game/dead-iron-engines.json) set the cylinders, fuel, idle and governed speed; everything here is the engine's build and 1970s character, which the game does not record. 'override' replaces a game fact, with the reason. Bore and stroke follow a real period engine of the same kind ('style'); names stay fictional.",
  "defaults": {
-  "petrol": {"compression": 7.5, "valves": "2", "intakeDuration": 206, "exhaustDuration": 210, "lobeSeparation": 112, "timingIdle": 6, "timingMax": 30, "impulseResponse": "mild_exhaust_0"},
-  "diesel": {"injection": "mechanical", "dieselNoise": 1.3, "valves": "2", "intakeDuration": 200, "exhaustDuration": 204, "lobeSeparation": 114, "timingIdle": 4, "timingMax": 16, "impulseResponse": "mild_exhaust_0"}
+  "petrol": {
+   "compression": 7.5,
+   "valves": "2",
+   "intakeDuration": 206,
+   "exhaustDuration": 210,
+   "lobeSeparation": 112,
+   "timingIdle": 6,
+   "timingMax": 30,
+   "impulseResponse": "default_0"
+  },
+  "diesel": {
+   "injection": "mechanical",
+   "dieselNoise": 1.3,
+   "valves": "2",
+   "intakeDuration": 200,
+   "exhaustDuration": 204,
+   "lobeSeparation": 114,
+   "timingIdle": 4,
+   "timingMax": 16,
+   "impulseResponse": "default_0"
+  }
  },
  "engines": [
-  {"id": "scout", "vehicle": "scout", "label": "Scout, petrol 4", "style": "2.25 litre side-by-side-valve era utility petrol four (Land Rover 2¼ class)", "layout": "inline4", "bore": 90.5, "stroke": 88.9, "compression": 7.0, "pipeLength": 2200, "collectorDiameter": 45},
-  {"id": "scout_diesel", "vehicle": "scout", "alternative": "engineDiesel", "label": "Scout, diesel conversion 4", "style": "2.25 litre indirect-injection utility diesel four", "layout": "inline4", "bore": 90.5, "stroke": 88.9, "compression": 23, "pipeLength": 2200, "collectorDiameter": 45},
-  {"id": "wayfarer", "vehicle": "wayfarer", "label": "Wayfarer, light diesel V8", "style": "3.9 litre 90 degree light diesel V8", "layout": "v8_cross_classic", "bore": 88, "stroke": 80, "compression": 21, "pipeLength": 2600, "collectorDiameter": 50},
-  {"id": "ranger", "vehicle": "ranger", "label": "Ranger, diesel 6", "style": "5.4 litre medium truck diesel six (Bedford 330 class)", "layout": "inline6", "bore": 98.4, "stroke": 120.6, "compression": 17, "pipeLength": 3200},
-  {"id": "carrier", "vehicle": "carrier", "label": "Carrier, diesel 6", "style": "5.8 litre direct-injection truck six (Perkins 6.354 class), naturally aspirated", "layout": "inline6", "bore": 98.4, "stroke": 127, "compression": 16, "pipeLength": 3500},
-  {"id": "surveyor", "vehicle": "surveyor", "label": "Surveyor, diesel 6", "style": "6.5 litre truck diesel six (Leyland 400 class)", "layout": "inline6", "bore": 104.8, "stroke": 127, "compression": 16, "pipeLength": 3500},
-  {"id": "surveyor3", "vehicle": "surveyor", "label": "Surveyor III (V3 pilot), multifuel 6", "style": "7.8 litre military multifuel six (Continental LDT-465 class, as in the M35A2): hard combustion knock, no pilot", "layout": "inline6", "bore": 115.8, "stroke": 127, "compression": 22, "dieselNoise": 1.8, "pipeLength": 3800},
-  {"id": "drover", "vehicle": "drover", "label": "Drover, diesel 6", "style": "10.45 litre slow-revving heavy six (Gardner 6LXB class), naturally aspirated", "layout": "inline6", "bore": 120.65, "stroke": 152.4, "compression": 15.5, "pipeLength": 4000},
-  {"id": "colossus", "vehicle": "colossus", "label": "Colossus, big diesel V8", "style": "14.8 litre heavy diesel V8 (Cummins V-903 class), naturally aspirated", "layout": "v8_cross_classic", "bore": 139.7, "stroke": 121, "compression": 15.5, "pipeLength": 4500},
-  {"id": "thane", "vehicle": "thane", "label": "Thane, tank diesel 6", "style": "19 litre tank diesel six", "layout": "inline6", "bore": 150, "stroke": 180, "compression": 16, "pipeLength": 4500},
-  {"id": "gunner", "vehicle": "gunner", "label": "Gunner, petrol V8", "style": "3.5 litre light alloy petrol V8 (Rover V8 class, as in the Land Rover 101)", "layout": "v8_cross", "bore": 88.9, "stroke": 71.1, "compression": 8.5, "pipeLength": 2400, "collectorDiameter": 50, "exhaustRouting": "per_bank",
-   "override": {"fuel": "petrol", "cylinders": 8, "reason": "The game's Gunner sim block is still a copy of the Ranger's (diesel 6); its name and the recordings say V8 petrol. Idle and top speed stay the game's."}}
+  {
+   "id": "scout",
+   "vehicle": "scout",
+   "label": "Scout, petrol 4",
+   "style": "2.25 litre side-by-side-valve era utility petrol four (Land Rover 2¼ class)",
+   "layout": "inline4",
+   "bore": 90.5,
+   "stroke": 88.9,
+   "compression": 7.0,
+   "pipeLength": 2200,
+   "collectorDiameter": 45,
+   "impulseResponse": "default_0"
+  },
+  {
+   "id": "scout_diesel",
+   "vehicle": "scout",
+   "alternative": "engineDiesel",
+   "label": "Scout, diesel conversion 4",
+   "style": "2.25 litre indirect-injection utility diesel four",
+   "layout": "inline4",
+   "bore": 90.5,
+   "stroke": 88.9,
+   "compression": 23,
+   "pipeLength": 2200,
+   "collectorDiameter": 45,
+   "impulseResponse": "real_engine_0",
+   "knock": {
+    "hz": 476,
+    "q": 0.8,
+    "level": 1.52,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "wayfarer",
+   "vehicle": "wayfarer",
+   "label": "Wayfarer, light diesel V8",
+   "style": "3.9 litre 90 degree light diesel V8",
+   "layout": "v8_cross_classic",
+   "bore": 88,
+   "stroke": 80,
+   "compression": 21,
+   "pipeLength": 2600,
+   "collectorDiameter": 50,
+   "impulseResponse": "real_engine_2",
+   "knock": {
+    "hz": 497,
+    "q": 0.8,
+    "level": 1.5,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "ranger",
+   "vehicle": "ranger",
+   "label": "Ranger, diesel 6",
+   "style": "5.4 litre medium truck diesel six (Bedford 330 class)",
+   "layout": "inline6",
+   "bore": 98.4,
+   "stroke": 120.6,
+   "compression": 17,
+   "pipeLength": 3200,
+   "impulseResponse": "real_engine_1",
+   "knock": {
+    "hz": 420,
+    "q": 0.8,
+    "level": 1.6,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "carrier",
+   "vehicle": "carrier",
+   "label": "Carrier, diesel 6",
+   "style": "5.8 litre direct-injection truck six (Perkins 6.354 class), naturally aspirated",
+   "layout": "inline6",
+   "bore": 98.4,
+   "stroke": 127,
+   "compression": 16,
+   "pipeLength": 3500,
+   "impulseResponse": "default_0",
+   "knock": {
+    "hz": 420,
+    "q": 0.8,
+    "level": 1.6,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "surveyor",
+   "vehicle": "surveyor",
+   "label": "Surveyor, diesel 6",
+   "style": "6.5 litre truck diesel six (Leyland 400 class)",
+   "layout": "inline6",
+   "bore": 104.8,
+   "stroke": 127,
+   "compression": 16,
+   "pipeLength": 3500,
+   "impulseResponse": "real_engine_2",
+   "knock": {
+    "hz": 382,
+    "q": 0.8,
+    "level": 1.67,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "surveyor3",
+   "vehicle": "surveyor",
+   "label": "Surveyor III (V3 pilot), multifuel 6",
+   "style": "7.8 litre military multifuel six (Continental LDT-465 class, as in the M35A2): hard combustion knock, no pilot",
+   "layout": "inline6",
+   "bore": 115.8,
+   "stroke": 127,
+   "compression": 22,
+   "dieselNoise": 1.8,
+   "pipeLength": 3800,
+   "impulseResponse": "sharp_0",
+   "knock": {
+    "hz": 329,
+    "q": 0.8,
+    "level": 1.98,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "drover",
+   "vehicle": "drover",
+   "label": "Drover, diesel 6",
+   "style": "10.45 litre slow-revving heavy six (Gardner 6LXB class), naturally aspirated",
+   "layout": "inline6",
+   "bore": 120.65,
+   "stroke": 152.4,
+   "compression": 15.5,
+   "pipeLength": 4000,
+   "impulseResponse": "real_engine_0",
+   "knock": {
+    "hz": 309,
+    "q": 0.8,
+    "level": 1.83,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "colossus",
+   "vehicle": "colossus",
+   "label": "Colossus, big diesel V8",
+   "style": "14.8 litre heavy diesel V8 (Cummins V-903 class), naturally aspirated",
+   "layout": "v8_cross_classic",
+   "bore": 139.7,
+   "stroke": 121,
+   "compression": 15.5,
+   "pipeLength": 4500,
+   "impulseResponse": "default_0",
+   "knock": {
+    "hz": 248,
+    "q": 0.8,
+    "level": 2.02,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "thane",
+   "vehicle": "thane",
+   "label": "Thane, tank diesel 6",
+   "style": "19 litre tank diesel six",
+   "layout": "inline6",
+   "bore": 150,
+   "stroke": 180,
+   "compression": 16,
+   "pipeLength": 4500,
+   "impulseResponse": "default_0",
+   "knock": {
+    "hz": 223,
+    "q": 0.8,
+    "level": 2.12,
+    "tick": 0.25
+   }
+  },
+  {
+   "id": "gunner",
+   "vehicle": "gunner",
+   "label": "Gunner, petrol V8",
+   "style": "3.5 litre light alloy petrol V8 (Rover V8 class, as in the Land Rover 101)",
+   "layout": "v8_cross",
+   "bore": 88.9,
+   "stroke": 71.1,
+   "compression": 8.5,
+   "pipeLength": 2400,
+   "collectorDiameter": 50,
+   "exhaustRouting": "per_bank",
+   "override": {
+    "fuel": "petrol",
+    "cylinders": 8,
+    "reason": "The game's Gunner sim block is still a copy of the Ranger's (diesel 6); its name and the recordings say V8 petrol. Idle and top speed stay the game's."
+   },
+   "impulseResponse": "default_0"
+  }
  ]
 }

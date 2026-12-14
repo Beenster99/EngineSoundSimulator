@@ -176,15 +176,15 @@
    "kind": "loop",
    "layer": "idle",
    "rpm": 559.7,
-   "rpmMin": 502.3,
-   "rpmMax": 600.2,
+   "rpmMin": 502.0,
+   "rpmMax": 599.9,
    "levelDb": -13.0,
-   "naturalLevelDb": -57.69,
+   "naturalLevelDb": -48.14,
    "seconds": 4.073,
    "loop": {
     "start": 0,
-    "length": 179624,
-    "seamCorrelation": 0.989
+    "length": 179629,
+    "seamCorrelation": 0.871
    },
    "file": "mp3/idle.mp3"
   },
@@ -196,12 +196,12 @@
    "rpmMin": 157.3,
    "rpmMax": 308.0,
    "levelDb": -15.0,
-   "naturalLevelDb": -87.53,
+   "naturalLevelDb": -74.51,
    "seconds": 4.17,
    "loop": {
     "start": 0,
-    "length": 183899,
-    "seamCorrelation": 0.988
+    "length": 183919,
+    "seamCorrelation": 0.495
    },
    "file": "mp3/crank.mp3"
   },
@@ -209,11 +209,11 @@
    "name": "startup",
    "kind": "oneshot",
    "layer": "startup",
-   "rpm": 489.1,
+   "rpm": 488.2,
    "rpmMin": 0.0,
-   "rpmMax": 1197.0,
+   "rpmMax": 1191.2,
    "levelDb": -9.0,
-   "naturalLevelDb": -34.46,
+   "naturalLevelDb": -38.94,
    "seconds": 4.842,
    "telemetry": "telemetry/startup.csv",
    "events": {
@@ -227,7 +227,7 @@
    "name": "catch",
    "kind": "oneshot",
    "layer": "catch",
-   "rpm": 489.1,
+   "rpm": 488.2,
    "levelDb": -9.0,
    "seconds": 3.392,
    "cutFrom": "startup",
@@ -241,12 +241,12 @@
    "name": "shutdown",
    "kind": "oneshot",
    "layer": "shutdown",
-   "rpm": 366.5,
-   "rpmMin": 2.1,
-   "rpmMax": 598.8,
+   "rpm": 366.7,
+   "rpmMin": 1.0,
+   "rpmMax": 597.2,
    "levelDb": -9.0,
-   "naturalLevelDb": -59.26,
-   "seconds": 1.416,
+   "naturalLevelDb": -51.01,
+   "seconds": 1.404,
    "telemetry": "telemetry/shutdown.csv",
    "file": "mp3/shutdown.mp3"
   },
@@ -258,12 +258,12 @@
    "rpmMin": 560,
    "rpmMax": 560,
    "levelDb": -19.0,
-   "naturalLevelDb": -55.11,
+   "naturalLevelDb": -42.18,
    "seconds": 4.071,
    "loop": {
     "start": 0,
     "length": 179550,
-    "seamCorrelation": 0.997
+    "seamCorrelation": 0.932
    },
    "file": "mp3/coast_00560rpm.mp3"
   },
@@ -275,12 +275,12 @@
    "rpmMin": 810,
    "rpmMax": 810,
    "levelDb": -17.71,
-   "naturalLevelDb": -52.41,
-   "seconds": 4,
+   "naturalLevelDb": -48.83,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176398,
+    "seamCorrelation": 0.918
    },
    "file": "mp3/coast_00810rpm.mp3"
   },
@@ -292,12 +292,12 @@
    "rpmMin": 1060,
    "rpmMax": 1060,
    "levelDb": -16.43,
-   "naturalLevelDb": -46.82,
+   "naturalLevelDb": -37.54,
    "seconds": 3.962,
    "loop": {
     "start": 0,
     "length": 174736,
-    "seamCorrelation": 1.0
+    "seamCorrelation": 0.99
    },
    "file": "mp3/coast_01060rpm.mp3"
   },
@@ -309,12 +309,12 @@
    "rpmMin": 1310,
    "rpmMax": 1310,
    "levelDb": -15.14,
-   "naturalLevelDb": -41.75,
+   "naturalLevelDb": -42.36,
    "seconds": 4.031,
    "loop": {
     "start": 0,
     "length": 177747,
-    "seamCorrelation": 1.0
+    "seamCorrelation": 0.946
    },
    "file": "mp3/coast_01310rpm.mp3"
   },
@@ -326,12 +326,12 @@
    "rpmMin": 1560,
    "rpmMax": 1560,
    "levelDb": -13.86,
-   "naturalLevelDb": -38.92,
-   "seconds": 4,
+   "naturalLevelDb": -37.9,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176401,
+    "seamCorrelation": 0.965
    },
    "file": "mp3/coast_01560rpm.mp3"
   },
@@ -343,12 +343,12 @@
    "rpmMin": 1810,
    "rpmMax": 1810,
    "levelDb": -12.57,
-   "naturalLevelDb": -38.73,
+   "naturalLevelDb": -36.25,
    "seconds": 3.978,
    "loop": {
     "start": 0,
     "length": 175425,
-    "seamCorrelation": 1.0
+    "seamCorrelation": 0.954
    },
    "file": "mp3/coast_01810rpm.mp3"
   },
@@ -360,12 +360,12 @@
    "rpmMin": 2060,
    "rpmMax": 2060,
    "levelDb": -11.29,
-   "naturalLevelDb": -36.59,
+   "naturalLevelDb": -30.5,
    "seconds": 4.019,
    "loop": {
     "start": 0,
     "length": 177256,
-    "seamCorrelation": 1.0
+    "seamCorrelation": 0.978
    },
    "file": "mp3/coast_02060rpm.mp3"
   },
@@ -377,12 +377,12 @@
    "rpmMin": 2310,
    "rpmMax": 2310,
    "levelDb": -10.0,
-   "naturalLevelDb": -27.19,
-   "seconds": 4,
+   "naturalLevelDb": -32.85,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176401,
+    "seamCorrelation": 0.912
    },
    "file": "mp3/coast_02310rpm.mp3"
   },
@@ -394,12 +394,12 @@
    "rpmMin": 2560,
    "rpmMax": 2560,
    "levelDb": -8.72,
-   "naturalLevelDb": -21.94,
+   "naturalLevelDb": -27.35,
    "seconds": 3.984,
    "loop": {
     "start": 0,
-    "length": 175711,
-    "seamCorrelation": 1.0
+    "length": 175712,
+    "seamCorrelation": 0.958
    },
    "file": "mp3/coast_02560rpm.mp3"
   },
@@ -411,12 +411,12 @@
    "rpmMin": 2700,
    "rpmMax": 2700,
    "levelDb": -8.0,
-   "naturalLevelDb": -20.65,
-   "seconds": 4,
+   "naturalLevelDb": -28.72,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176401,
+    "seamCorrelation": 0.907
    },
    "file": "mp3/coast_02700rpm.mp3"
   },
@@ -428,12 +428,12 @@
    "rpmMin": 560,
    "rpmMax": 560,
    "levelDb": -13.0,
-   "naturalLevelDb": -33.06,
+   "naturalLevelDb": -29.75,
    "seconds": 4.071,
    "loop": {
     "start": 0,
     "length": 179550,
-    "seamCorrelation": 0.999
+    "seamCorrelation": 0.659
    },
    "file": "mp3/full_00560rpm.mp3"
   },
@@ -445,12 +445,12 @@
    "rpmMin": 810,
    "rpmMax": 810,
    "levelDb": -11.48,
-   "naturalLevelDb": -25.94,
+   "naturalLevelDb": -23.19,
    "seconds": 4,
    "loop": {
     "start": 0,
     "length": 176400,
-    "seamCorrelation": 0.999
+    "seamCorrelation": 0.78
    },
    "file": "mp3/full_00810rpm.mp3"
   },
@@ -462,12 +462,12 @@
    "rpmMin": 1060,
    "rpmMax": 1060,
    "levelDb": -9.96,
-   "naturalLevelDb": -21.54,
+   "naturalLevelDb": -17.83,
    "seconds": 3.962,
    "loop": {
     "start": 0,
-    "length": 174736,
-    "seamCorrelation": 1.0
+    "length": 174734,
+    "seamCorrelation": 0.887
    },
    "file": "mp3/full_01060rpm.mp3"
   },
@@ -479,12 +479,12 @@
    "rpmMin": 1310,
    "rpmMax": 1310,
    "levelDb": -8.44,
-   "naturalLevelDb": -14.81,
-   "seconds": 4.031,
+   "naturalLevelDb": -16.13,
+   "seconds": 4.03,
    "loop": {
     "start": 0,
-    "length": 177747,
-    "seamCorrelation": 1.0
+    "length": 177745,
+    "seamCorrelation": 0.883
    },
    "file": "mp3/full_01310rpm.mp3"
   },
@@ -496,12 +496,12 @@
    "rpmMin": 1560,
    "rpmMax": 1560,
    "levelDb": -6.93,
-   "naturalLevelDb": -13.05,
+   "naturalLevelDb": -14.38,
    "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176399,
-    "seamCorrelation": 1.0
+    "length": 176398,
+    "seamCorrelation": 0.896
    },
    "file": "mp3/full_01560rpm.mp3"
   },
@@ -513,12 +513,12 @@
    "rpmMin": 1810,
    "rpmMax": 1810,
    "levelDb": -5.41,
-   "naturalLevelDb": -14.27,
+   "naturalLevelDb": -13.52,
    "seconds": 3.978,
    "loop": {
     "start": 0,
-    "length": 175425,
-    "seamCorrelation": 0.999
+    "length": 175426,
+    "seamCorrelation": 0.887
    },
    "file": "mp3/full_01810rpm.mp3"
   },
@@ -530,12 +530,12 @@
    "rpmMin": 2060,
    "rpmMax": 2060,
    "levelDb": -3.89,
-   "naturalLevelDb": -13.11,
+   "naturalLevelDb": 0,
    "seconds": 4.019,
    "loop": {
     "start": 0,
-    "length": 177256,
-    "seamCorrelation": 0.999
+    "length": 177257,
+    "seamCorrelation": 0.996
    },
    "file": "mp3/full_02060rpm.mp3"
   },
@@ -547,12 +547,12 @@
    "rpmMin": 2310,
    "rpmMax": 2310,
    "levelDb": -2.37,
-   "naturalLevelDb": -4.55,
-   "seconds": 4,
+   "naturalLevelDb": -12.33,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176399,
+    "seamCorrelation": 0.885
    },
    "file": "mp3/full_02310rpm.mp3"
   },
@@ -564,12 +564,12 @@
    "rpmMin": 2560,
    "rpmMax": 2560,
    "levelDb": -0.85,
-   "naturalLevelDb": 0,
+   "naturalLevelDb": -10.94,
    "seconds": 3.984,
    "loop": {
     "start": 0,
-    "length": 175711,
-    "seamCorrelation": 1.0
+    "length": 175715,
+    "seamCorrelation": 0.908
    },
    "file": "mp3/full_02560rpm.mp3"
   },
@@ -581,12 +581,12 @@
    "rpmMin": 2700,
    "rpmMax": 2700,
    "levelDb": 0.0,
-   "naturalLevelDb": -2.85,
+   "naturalLevelDb": -14.01,
    "seconds": 4,
    "loop": {
     "start": 0,
     "length": 176400,
-    "seamCorrelation": 1.0
+    "seamCorrelation": 0.924
    },
    "file": "mp3/full_02700rpm.mp3"
   },
@@ -594,16 +594,16 @@
    "name": "limiter",
    "kind": "loop",
    "layer": "limiter",
-   "rpm": 2685.4,
-   "rpmMin": 2514.1,
-   "rpmMax": 2851.0,
+   "rpm": 2682.1,
+   "rpmMin": 2516.3,
+   "rpmMax": 2849.2,
    "levelDb": 0.0,
-   "naturalLevelDb": -7.79,
-   "seconds": 3.753,
+   "naturalLevelDb": -14.46,
+   "seconds": 3.894,
    "loop": {
     "start": 0,
-    "length": 165525,
-    "seamCorrelation": 1.0
+    "length": 171738,
+    "seamCorrelation": 0.978
    },
    "file": "mp3/limiter.mp3"
   },
@@ -615,12 +615,12 @@
    "rpmMin": 560,
    "rpmMax": 560,
    "levelDb": -15.0,
-   "naturalLevelDb": -32.83,
+   "naturalLevelDb": -28.03,
    "seconds": 4.071,
    "loop": {
     "start": 0,
     "length": 179550,
-    "seamCorrelation": 0.999
+    "seamCorrelation": 0.817
    },
    "file": "mp3/part_00560rpm.mp3"
   },
@@ -632,12 +632,12 @@
    "rpmMin": 810,
    "rpmMax": 810,
    "levelDb": -13.6,
-   "naturalLevelDb": -24.8,
+   "naturalLevelDb": -22.79,
    "seconds": 4,
    "loop": {
     "start": 0,
     "length": 176400,
-    "seamCorrelation": 0.999
+    "seamCorrelation": 0.827
    },
    "file": "mp3/part_00810rpm.mp3"
   },
@@ -649,12 +649,12 @@
    "rpmMin": 1060,
    "rpmMax": 1060,
    "levelDb": -12.2,
-   "naturalLevelDb": -20.39,
+   "naturalLevelDb": -16.65,
    "seconds": 3.962,
    "loop": {
     "start": 0,
-    "length": 174736,
-    "seamCorrelation": 1.0
+    "length": 174735,
+    "seamCorrelation": 0.925
    },
    "file": "mp3/part_01060rpm.mp3"
   },
@@ -666,12 +666,12 @@
    "rpmMin": 1310,
    "rpmMax": 1310,
    "levelDb": -10.79,
-   "naturalLevelDb": -13.83,
-   "seconds": 4.031,
+   "naturalLevelDb": -16.54,
+   "seconds": 4.03,
    "loop": {
     "start": 0,
-    "length": 177746,
-    "seamCorrelation": 1.0
+    "length": 177745,
+    "seamCorrelation": 0.881
    },
    "file": "mp3/part_01310rpm.mp3"
   },
@@ -683,12 +683,12 @@
    "rpmMin": 1560,
    "rpmMax": 1560,
    "levelDb": -9.39,
-   "naturalLevelDb": -11.97,
-   "seconds": 4,
+   "naturalLevelDb": -14.43,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176398,
+    "seamCorrelation": 0.905
    },
    "file": "mp3/part_01560rpm.mp3"
   },
@@ -700,12 +700,12 @@
    "rpmMin": 1810,
    "rpmMax": 1810,
    "levelDb": -7.99,
-   "naturalLevelDb": -13.42,
+   "naturalLevelDb": -14.01,
    "seconds": 3.978,
    "loop": {
     "start": 0,
     "length": 175426,
-    "seamCorrelation": 0.999
+    "seamCorrelation": 0.88
    },
    "file": "mp3/part_01810rpm.mp3"
   },
@@ -717,12 +717,12 @@
    "rpmMin": 2060,
    "rpmMax": 2060,
    "levelDb": -6.59,
-   "naturalLevelDb": -12.66,
+   "naturalLevelDb": 0,
    "seconds": 4.019,
    "loop": {
     "start": 0,
     "length": 177256,
-    "seamCorrelation": 0.999
+    "seamCorrelation": 0.996
    },
    "file": "mp3/part_02060rpm.mp3"
   },
@@ -734,12 +734,12 @@
    "rpmMin": 2310,
    "rpmMax": 2310,
    "levelDb": -5.19,
-   "naturalLevelDb": -4.31,
-   "seconds": 4,
+   "naturalLevelDb": -12.51,
+   "seconds": 4.0,
    "loop": {
     "start": 0,
-    "length": 176400,
-    "seamCorrelation": 1.0
+    "length": 176399,
+    "seamCorrelation": 0.894
    },
    "file": "mp3/part_02310rpm.mp3"
   },
@@ -751,12 +751,12 @@
    "rpmMin": 2560,
    "rpmMax": 2560,
    "levelDb": -3.79,
-   "naturalLevelDb": 0,
+   "naturalLevelDb": -11.92,
    "seconds": 3.984,
    "loop": {
     "start": 0,
-    "length": 175711,
-    "seamCorrelation": 1.0
+    "length": 175710,
+    "seamCorrelation": 0.904
    },
    "file": "mp3/part_02560rpm.mp3"
   },
@@ -768,12 +768,12 @@
    "rpmMin": 2700,
    "rpmMax": 2700,
    "levelDb": -3.0,
-   "naturalLevelDb": -3.0,
+   "naturalLevelDb": -13.16,
    "seconds": 4,
    "loop": {
     "start": 0,
     "length": 176400,
-    "seamCorrelation": 1.0
+    "seamCorrelation": 0.948
    },
    "file": "mp3/part_02700rpm.mp3"
   },
@@ -781,12 +781,12 @@
    "name": "rev_blip",
    "kind": "oneshot",
    "layer": "rev_blip",
-   "rpm": 1130.2,
-   "rpmMin": 439.2,
-   "rpmMax": 2605.1,
+   "rpm": 1115.8,
+   "rpmMin": 431.1,
+   "rpmMax": 2595.3,
    "levelDb": -9.0,
-   "naturalLevelDb": -14.34,
-   "seconds": 3.246,
+   "naturalLevelDb": -13.77,
+   "seconds": 3.286,
    "telemetry": "telemetry/rev_blip.csv",
    "file": "mp3/rev_blip.mp3"
   },
@@ -798,7 +798,7 @@
    "rpmMin": 560,
    "rpmMax": 2700,
    "levelDb": 0.0,
-   "naturalLevelDb": -26.56,
+   "naturalLevelDb": -31.7,
    "seconds": 12.75,
    "telemetry": "telemetry/sweep_offload_down.csv",
    "levelNote": "level follows the loops' curve inside the file",
@@ -812,7 +812,7 @@
    "rpmMin": 560,
    "rpmMax": 2700,
    "levelDb": 0.0,
-   "naturalLevelDb": -5.81,
+   "naturalLevelDb": -8.68,
    "seconds": 12.75,
    "telemetry": "telemetry/sweep_onload_up.csv",
    "levelNote": "level follows the loops' curve inside the file",

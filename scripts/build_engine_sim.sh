@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 git submodule update --init --recursive
 cd engine-sim
-git apply --check ../patches/0001-crank-loop-and-crank-seconds.patch 2>/dev/null && git apply ../patches/0001-crank-loop-and-crank-seconds.patch || echo "patch already applied"
+git apply --check ../patches/0001-exporter-crank-and-knock.patch 2>/dev/null && git apply ../patches/0001-exporter-crank-and-knock.patch || echo "patch already applied"
 # googletest is fetched as a GitHub archive; pass a local clone if that host is blocked:
 #   GTEST_DIR=/path/to/googletest scripts/build_engine_sim.sh
 extra=()
