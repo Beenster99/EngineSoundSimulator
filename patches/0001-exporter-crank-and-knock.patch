@@ -71,6 +71,18 @@ index 647bc36..b2e500e 100644
  };
  
  #endif /* ATG_ENGINE_SIM_ENGINE_NOISE_SOUND_H */
+diff --git a/include/game_audio/engine_session.h b/include/game_audio/engine_session.h
+index 92c820a..dee7ad6 100644
+--- a/include/game_audio/engine_session.h
++++ b/include/game_audio/engine_session.h
+@@ -29,6 +29,7 @@ namespace game_audio {
+         // the engine script; some scripts crank at idle speed, which makes the
+         // startup clip sound like an engine that is already running.
+         double starterRpm = 0.0;
++        double starterTorqueScale = 1.0;   // < 1: a weak battery's starter
+ 
+         // Throttle (0-1) held while cranking, like an ECU opening the idle
+         // valve for a start; some scripts only start at high cranking speed
 diff --git a/include/game_audio/exporter.h b/include/game_audio/exporter.h
 index 912b059..c8946ab 100644
 --- a/include/game_audio/exporter.h
@@ -267,8 +279,20 @@ index 04595dc..e6fe287 100644
      if (call.empty()) {
          m_infoCluster->setLogMessage("No engine found in " + path);
          return false;
+diff --git a/src/game_audio/engine_session.cpp b/src/game_audio/engine_session.cpp
+index 09595c1..92ab4ec 100644
+--- a/src/game_audio/engine_session.cpp
++++ b/src/game_audio/engine_session.cpp
+@@ -129,6 +129,7 @@ std::unique_ptr<game_audio::EngineSession> game_audio::EngineSession::create(
+     assert(session->m_transmission->getGear() == -1);
+     session->m_transmission->setClutchPressure(1.0);
+ 
++    simulator->m_starterMotor.m_maxTorque *= config.starterTorqueScale;
+     if (config.starterRpm > 0) {
+         // Keep the script's direction: a counter-clockwise engine's starter
+         // turns the other way
 diff --git a/src/game_audio/export_main.cpp b/src/game_audio/export_main.cpp
-index 8b22781..4bd8f16 100644
+index 8b22781..f585c84 100644
 --- a/src/game_audio/export_main.cpp
 +++ b/src/game_audio/export_main.cpp
 @@ -1,3 +1,6 @@
@@ -278,7 +302,7 @@ index 8b22781..4bd8f16 100644
  // engine-sim-export: renders a game-ready engine sound set (seamless RPM
  // loops, transients and sweeps) from an engine-sim script, without opening
  // the interactive application. See docs/game-audio-export.md.
-@@ -30,6 +33,19 @@ Input
+@@ -30,6 +33,21 @@ Input
    --starter-rpm <rpm>      Starter cranking speed (default: the engine's own;
                             real starters crank at about 200-300 rpm)
    --crank-throttle <0-1>   Throttle held while cranking (default: 0)
@@ -293,12 +317,14 @@ index 8b22781..4bd8f16 100644
 +  --knock-jitter <0..1>    Firing-to-firing level change (default 0.35)
 +  --knock-tone <Hz>        Lowpass on the knock (default 3500)
 +  --knock-depth <x>        Weight of the two deepest block modes (default 1)
++  --starter-torque <x>     Scale the starter's torque (default 1; a weak battery
++                           is about 0.5, so compression slows it more)
 +  --crank-seconds <s>      Startup clip: turn on the starter with no fuel
 +                           for this long before letting it fire (default: 0)
    --listener <position>    beside (default), behind, front or inside: the
                             exhaust is at the back, the turbo and engine noise
                             at the front; inside hears them through the body
-@@ -42,7 +58,9 @@ Output
+@@ -42,7 +60,9 @@ Output
                               idle, onload, offload, limiter, startup,
                               shutdown, revs, sweeps; and pulls (a full
                               throttle run through gears 1 to 4, only
@@ -309,7 +335,7 @@ index 8b22781..4bd8f16 100644
  
  RPM loops
    --rpm-min <rpm>          Lowest loop RPM (default: engine dyno minimum)
-@@ -131,6 +149,10 @@ Misc
+@@ -131,6 +151,10 @@ Misc
  
      enum class ParseResult { Ok, Help, Error };
  
@@ -320,9 +346,11 @@ index 8b22781..4bd8f16 100644
      ParseResult parseArguments(
          int argc,
          char **argv,
-@@ -181,6 +203,17 @@ Misc
+@@ -180,7 +204,19 @@ Misc
+             else if (arg == "--out") o->outputDirectory = value;
              else if (arg == "--sim-frequency") ok = number(&o->session.simulationFrequency);
              else if (arg == "--starter-rpm") ok = number(&o->session.starterRpm);
++            else if (arg == "--starter-torque") ok = number(&o->session.starterTorqueScale);
              else if (arg == "--crank-throttle") ok = number(&o->session.crankThrottle);
 +            else if (arg == "--crank-seconds") ok = number(&o->crankSeconds);
 +            else if (arg == "--knock-hz") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.blockHz1 = float(v); EngineNoiseSound::tuning.blockHz2 = float(v * 2.2); }
@@ -338,7 +366,7 @@ index 8b22781..4bd8f16 100644
              else if (arg == "--listener") {
                  if (value == "beside") o->session.listenerPosition = 0;
                  else if (value == "behind") o->session.listenerPosition = 1;
-@@ -321,6 +354,12 @@ int main(int argc, char **argv) {
+@@ -321,6 +357,12 @@ int main(int argc, char **argv) {
      }
      options.session.scriptPath =
          fs::absolute(options.session.scriptPath, ec).lexically_normal().generic_string();
@@ -352,9 +380,18 @@ index 8b22781..4bd8f16 100644
      if (!esDir.empty()) {
          if (!fs::exists(fs::path(esDir) / "engine_sim.mr", ec)) {
 diff --git a/src/game_audio/exporter.cpp b/src/game_audio/exporter.cpp
-index 3921bd7..9f4d6eb 100644
+index 3921bd7..9e6cef9 100644
 --- a/src/game_audio/exporter.cpp
 +++ b/src/game_audio/exporter.cpp
+@@ -236,7 +236,7 @@ namespace {
+         for (int attempt = 0; attempt < 8; ++attempt) {
+             clip->rpm = rpmStats(telemetry);
+             if (periodic) {
+-                if (clip->rpm.mean < 60.0) {
++                if (clip->rpm.mean < 25.0) {
+                     clip->error = "engine is not turning (mean "
+                         + std::to_string(clip->rpm.mean) + " rpm)";
+                     return false;
 @@ -307,9 +307,17 @@ namespace {
          return recordSteadyLoop(session, options, false, clip);
      }

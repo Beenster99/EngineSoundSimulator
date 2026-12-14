@@ -15,6 +15,8 @@ pack.json says how a game plays the set, the same way the bench does:
     of the rpm in each load layer (coast, part, full; idle near idle rpm),
     equal power, and play each at rpm / clip rpm.
   - One-shots: crank (a loop while the starter turns), startup, catch, shutdown.
+    Battery: crank_weak/crank_flat and startup_weak/startup_flat for a weak or
+    nearly flat battery, dead_battery (solenoid clicks, nothing turns).
   - Effects: each effect's level is the saved setting (0-100) times its shape
     (pack.json "effects"), its speed follows revs or road speed.
 """
@@ -34,7 +36,7 @@ EFFECTS = {
     "gear_whine": "Loop gear_whine: in gear only, level (0.25 + 0.75 x load) x (0.35 + 0.65 x revs), speed 0.6 + 0.9 x revs",
     "axle_whine": "Loop axle_whine: level min(1, mph / 10) x (0.6 + 0.4 x (1 - load)), speed 0.5 + mph / 45",
     "brake_squeal": "Loop brake_squeal: while braking above 2 mph, level min(1, mph / 15), speed 0.85 + mph / 120",
-    "bang": "One-shots bang_*: random, moving, more often with speed; also on bumps",
+    "bang": "Bump: a deep thump (sine 70-85 Hz falling to 55% over 0.18 s, plus noise under 220 Hz), a bang_* clip slowed to 0.55-0.7 and low-passed at 900 Hz, and sometimes a rattle_* at 0.7 speed under 1.5 kHz; random while moving, more often with speed",
     "creak": "One-shots creak_*: random, moving or under load",
     "groan": "One-shots groan_*: random, under load while moving",
     "rattle": "One-shots rattle_*: random, moving, at idle and at high revs",

@@ -115,10 +115,22 @@ Each engine has its own exhaust character (impulse response). The first
 renders used `mild_exhaust_0` on everything, which cut almost everything
 above 200 Hz, so every engine sounded muffled and alike.
 
+## Starter motor and battery
+
+Engine Simulator models the exhaust and the engine block only, so
+`tools/starter.py` synthesises the starter motor from the simulated crank
+speed and `tools/render.py` mixes it into every crank and startup clip: the
+pinion and ring gear whine, the motor's commutator and brushes, strain on each
+compression, the solenoid clunk (`tools/sounds`, from Dead Iron UE) and the
+spin-down after the catch. Each engine is also cranked with a weak and a
+nearly flat battery (`--starter-rpm` lower and our `--starter-torque` below
+1, so compression nearly stops it): `crank_weak`, `startup_weak`,
+`crank_flat`, `startup_flat`, plus `dead_battery` (clicks only).
+
 ## Limits
 
-- Exhaust and engine block only: no starter motor whine, gearbox, tyres or
-  wind, which the game layers separately.
+- Exhaust and engine block from the simulator; the starter motor is ours
+  (synthesised). No gearbox, tyres or wind: the bench layers those.
 - The diesel model doesn't know the coolant temperature: a cold start knocks
   no harder than a warm one.
 - Renders are reproducible (`--seed 1`) on Linux and Windows.

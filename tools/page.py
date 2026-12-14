@@ -18,7 +18,7 @@ if out.exists():
 shutil.copy(ROOT / "listen/index.html", out / "index.html")
 # The published page may hold 512 files at most, so these one-shots stay in
 # renders/ but are left off the page.
-SKIP = {"sweep_onload_up", "sweep_offload_down", "rev_blip", "limiter"}
+SKIP = {"sweep_onload_up", "sweep_offload_down", "rev_blip", "limiter", "catch"}
 
 
 def copy_clips(d, src):

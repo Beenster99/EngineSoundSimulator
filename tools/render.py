@@ -19,6 +19,7 @@ rpm sweeps up (full load) and down (coasting) for granular players.
 import argparse, csv, json, math, os, pathlib, shutil, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from common import ROOT, engine_sim_bin, load_engines
+import starter
 
 # In-game level in dB at the bottom and top of the rev range for each layer.
 # Standing rules: louder with revs (at least 10 dB idle to top at full load),
@@ -44,19 +45,23 @@ def knock_args(eng):
     return [a for key, flag in flags.items() if key in k for a in (flag, str(k[key]))]
 
 
-def run_export(eng, out, clips, extra, sim_hz):
+def run_export(eng, out, clips, extra, sim_hz, allow_fail=False):
     cmd = [engine_sim_bin("engine-sim-export"), "--script", str(ROOT / f"engines/mr/{eng['id']}.mr"),
            "--out", str(out), "--clips", clips, "--formats", "wav", "--sim-frequency", str(sim_hz),
            "--starter-rpm", str(eng["starterRpm"]), "--seed", "1"] + extra + knock_args(eng)
     print("  " + " ".join(cmd[1:3] + cmd[5:]), flush=True)
     r = subprocess.run(cmd, capture_output=True, text=True)
-    if r.returncode != 0:
+    if r.returncode != 0 and not allow_fail:
         print(r.stdout[-3000:], r.stderr[-3000:])
         raise SystemExit(f"{eng['id']}: export failed")
     for line in r.stdout.splitlines():
         if "FAIL" in line or "error" in line.lower():
             print("   ", line)
-    sub = [d for d in pathlib.Path(out).iterdir() if d.is_dir()]
+    sub = [d for d in pathlib.Path(out).iterdir() if d.is_dir()] if pathlib.Path(out).exists() else []
+    if not sub or not (sub[0] / "manifest.json").exists():
+        if allow_fail:
+            return None, {"clips": []}
+        raise SystemExit(f"{eng['id']}: no manifest")
     return sub[0], json.loads((sub[0] / "manifest.json").read_text())
 
 
@@ -68,14 +73,19 @@ def encode(src, dst, gain_db):
 
 
 def startup_times(telemetry_csv, pre_roll, crank_s, starter_rpm):
+    """Crank start, fuel on, and the catch: the first moment after the fuel
+    goes on that the crank runs clearly faster than the starter ever turned it."""
     rows = list(csv.DictReader(open(telemetry_csv)))
+    fuel = pre_roll + crank_s
+    cranking = sorted(float(r["rpm"]) for r in rows if pre_roll + 0.3 < float(r["time_s"]) < fuel)
+    top = cranking[int(0.95 * (len(cranking) - 1))] if cranking else starter_rpm
     catch = None
     for r in rows:
         t, rpm = float(r["time_s"]), float(r["rpm"])
-        if t > pre_roll + crank_s and rpm > 1.15 * starter_rpm:
+        if t > fuel and rpm > max(1.15 * starter_rpm, 1.3 * top):
             catch = t
             break
-    return {"crankStart": pre_roll, "fuelOn": round(pre_roll + crank_s, 3), "catch": round(catch, 3) if catch else None}
+    return {"crankStart": pre_roll, "fuelOn": round(fuel, 3), "catch": round(catch, 3) if catch else None}
 
 
 def read_wav(path):
@@ -117,6 +127,43 @@ def level_sweep(wav, telemetry_csv, layer_clips, layer, idle, top):
     write_wav(wav, y)
 
 
+def add_starters(dest, clips, eng):
+    """Mix the synthesised starter motor (tools/starter.py) into every crank
+    and startup clip, and make the dead battery clip from solenoid clicks."""
+    import numpy as np
+    sounds = ROOT / "tools/sounds"
+    clunk = starter._sample(sounds / "solenoid_clunk_00.wav")
+    depth = {}
+    for c in clips:
+        if c["name"].startswith("startup") and c.get("events", {}).get("crankStart") is not None:
+            bat = c["battery"]
+            rows = list(csv.DictReader(open(dest / c["telemetry"])))
+            wav = dest / "wav" / f"{c['name']}.wav"
+            x = read_wav(wav).astype(np.float64)
+            y = starter.mix_startup(x, rows, c["events"], eng, bat, solenoid=clunk)
+            write_wav(wav, y)
+            t = np.array([float(r["time_s"]) for r in rows]); r = np.array([float(r["rpm"]) for r in rows])
+            m = (t > c["events"]["crankStart"] + 0.3) & (t < c["events"]["fuelOn"])
+            if m.any():
+                depth[bat] = float(np.clip((np.percentile(r[m], 95) - np.percentile(r[m], 5)) / 2 / max(1, r[m].mean()), 0.1, 0.7))
+    for c in clips:
+        if c["name"].startswith("crank"):
+            bat = c["battery"]
+            wav = dest / "wav" / f"{c['name']}.wav"
+            x = read_wav(wav).astype(np.float64)
+            write_wav(wav, starter.mix_crank_loop(x, c["rpm"], eng, bat, depth.get(bat, 0.3)))
+    # Dead battery: the solenoid clicks and nothing turns
+    clicks = [starter._sample(sounds / f"solenoid_click_0{i}.wav") for i in range(3)]
+    out = np.zeros(int(3.2 * starter.SR))
+    for i, at in enumerate((0.15, 0.95, 1.55, 2.4)):
+        s = clicks[i % 3]; k = int(at * starter.SR)
+        out[k:k + len(s)] += s[: len(out) - k]
+    out *= 10 ** (-18 / 20) / max(1e-9, float(np.sqrt(np.mean(out ** 2))))
+    write_wav(dest / "wav" / "dead_battery.wav", out)
+    clips.append({"name": "dead_battery", "kind": "oneshot", "layer": "dead_battery", "rpm": 0, "levelDb": ONESHOT_DB - 4,
+                  "seconds": round(len(out) / starter.SR, 3), "battery": "dead"})
+
+
 def cut(src, dst, start):
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{start:.3f}", "-i", str(src), "-c:a", "pcm_s24le", str(dst)], check=True)
 
@@ -136,11 +183,31 @@ def render(eng, sim_hz):
                               "idle,onload,offload,limiter,crank,startup,shutdown,revs,sweeps",
                               grid + ["--crank-seconds", str(crank_s)], sim_hz)
         b_dir, b = run_export(eng, pathlib.Path(tmp) / "b", "onload", grid + ["--onload-throttle", "0.5"], sim_hz)
+        runs = [(a_dir, a, {"onload": ("full", "full"), "offload": ("coast", "coast")}, ""),
+                (b_dir, b, {"onload": ("part", "part")}, "")]
+        # Weak and flat battery: the starter slower and with less torque, so
+        # compression nearly stops it. A flat battery that can't start the
+        # engine gets more torque until it just can.
+        starter_of = {"": eng["starterRpm"]}
+        for bat in ("weak", "flat"):
+            bs = starter.BATTERY[bat]
+            srpm = round(eng["starterRpm"] * bs["rpm"])
+            for torque in (bs["torque"], bs["torque"] + 0.1, bs["torque"] + 0.2):
+                d, m = run_export(eng, pathlib.Path(tmp) / f"{bat}{torque}", "crank,startup",
+                                  ["--crank-seconds", str(crank_s), "--starter-rpm", str(srpm), "--starter-torque", f"{torque:.2f}"],
+                                  sim_hz, allow_fail=True)
+                if any(c["name"] == "startup" for c in m["clips"]) or torque >= bs["torque"] + 0.2:
+                    break
+            if d:
+                runs.append((d, m, {}, "_" + bat))
+                starter_of["_" + bat] = srpm
         clips = []
-        for src_dir, man, rename in ((a_dir, a, {"onload": ("full", "full"), "offload": ("coast", "coast")}),
-                                     (b_dir, b, {"onload": ("part", "part")})):
+        for src_dir, man, rename, suffix in runs:
             for c in man["clips"]:
                 name, group = c["name"], c.get("group")
+                if not c.get("files", {}).get("wav"):
+                    continue
+                name += suffix
                 layer = None
                 if group in rename:
                     layer, prefix = rename[group]
@@ -152,7 +219,7 @@ def render(eng, sim_hz):
                     db = level(layer, rpm, idle, top)
                 elif name == "idle":
                     db = IDLE_DB
-                elif name == "crank":
+                elif name.startswith("crank"):
                     db = CRANK_DB
                 elif name == "limiter":
                     db = LEVELS["full"][1]
@@ -170,9 +237,13 @@ def render(eng, sim_hz):
                     (dest / "telemetry").mkdir(exist_ok=True)
                     shutil.copy(src_dir / tele, dest / "telemetry" / f"{name}.csv")
                     entry["telemetry"] = f"telemetry/{name}.csv"
-                if name == "startup":
-                    entry["events"] = startup_times(src_dir / tele, 0.15, crank_s, eng["starterRpm"])
+                if name.startswith("startup"):
+                    entry["events"] = startup_times(src_dir / tele, 0.15, crank_s, starter_of[suffix])
+                    entry["battery"] = suffix[1:] or "good"
+                if name.startswith("crank"):
+                    entry["battery"] = suffix[1:] or "good"
                 clips.append(entry)
+        add_starters(dest, clips, eng)
         st = next((c for c in clips if c["name"] == "startup"), None)
         if st:
             start = max(0.0, st["events"]["fuelOn"] - 0.1)
@@ -190,7 +261,8 @@ def render(eng, sim_hz):
     for c in clips:
         c["file"] = f"mp3/{c['name']}.mp3"
         encode(dest / "wav" / f"{c['name']}.wav", dest / c["file"], c["levelDb"] + TOP_GAIN_DB)
-    order = {"idle": 0, "crank": 1, "startup": 2, "catch": 3, "shutdown": 4}
+    order = {"idle": 0, "crank": 1, "crank_weak": 1, "crank_flat": 1, "startup": 2, "startup_weak": 2, "startup_flat": 2,
+             "dead_battery": 2, "catch": 3, "shutdown": 4}
     clips.sort(key=lambda c: (order.get(c["name"], 9), c["layer"], c["rpm"]))
     data = {"id": eid, "label": eng["label"], "style": eng["style"], "vehicle": eng["vehicle"], "fuel": eng["fuel"],
             "cylinders": eng["cylinders"], "litres": eng["litres"], "idleRpm": idle, "maxRpm": top,

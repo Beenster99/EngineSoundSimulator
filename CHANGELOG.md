@@ -14,6 +14,14 @@ Ranger, Carrier, Surveyor, Surveyor III, Drover, Colossus, Thane, Gunner).
   exhaust instead of ticking in front of it, and gets deeper on bigger
   engines. Engine Simulator's own app uses it too (the settings travel in each
   engine script).
+- Starter motor: Engine Simulator makes none, so it is synthesised from the
+  simulated crank speed (ring gear whine, motor and brush buzz, strain on
+  each compression, solenoid clunk, spin-down after the catch) and mixed into
+  every crank and startup. Good, weak and nearly flat battery versions: a
+  weaker battery cranks slower with less torque, so compression nearly stops
+  it, and the motor sounds darker and more strained. A dead battery only
+  clicks. The bench has a battery choice next to Start.
+- Hitting a bump is a deep thump with a dull clank, not a squeak.
 - Every engine has its own exhaust sound and pipework built like the stock
   ZIL-130 (stepped primaries, a muffler, an exhaust per bank on the V8s), so
   the engines no longer sound muffled or alike.

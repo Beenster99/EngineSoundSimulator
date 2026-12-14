@@ -85,6 +85,7 @@ footer{color:var(--dim);font-size:14px;padding:12px 0 40px}
   <div class="gauge"><span class="big" id="rpm">0</span><span>rpm</span></div>
   <div class="track" aria-hidden="true"><i id="bar"></i><b id="gov"></b></div>
   <div class="row">
+   <label for="battery" style="margin:0;align-self:center">Battery <select id="battery" style="font:600 16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="good">Good</option><option value="weak">Weak</option><option value="flat">Nearly flat</option><option value="dead">Dead</option></select></label>
    <button class="btn go" id="start">Start engine</button>
    <button class="btn stop" id="stop" disabled>Switch off</button>
    <button class="btn" id="auto" disabled>Rev it for me</button>
@@ -183,10 +184,10 @@ function pick(i) {
   $('gov').style.left = '100%';
   fxForEngine();
   bufs = {}; rpm = 0; draw();
-  const groups = [['Starting and stopping', c => ['crank','startup','catch','shutdown','idle'].includes(c.name)],
+  const groups = [['Starting and stopping', c => /^(crank|startup|catch|shutdown|idle|dead_battery)/.test(c.name)],
     ['Full load loops', c => c.layer === 'full'], ['Part load loops', c => c.layer === 'part'], ['Coasting loops', c => c.layer === 'coast'],
     ['Top, revs and sweeps', c => ['limiter','rev_blip','sweep_onload_up','sweep_offload_down'].includes(c.name)]];
-  const nice = {crank:'Crank (no fuel)', startup:'Startup: crank, catch, settle', catch:'Catch', shutdown:'Switch off', idle:'Idle', limiter:'Governor at the top, no load', rev_blip:'Free rev blip', sweep_onload_up:'Sweep up, full load', sweep_offload_down:'Sweep down, coasting'};
+  const nice = {crank:'Crank (no fuel), good battery', crank_weak:'Crank, weak battery', crank_flat:'Crank, nearly flat battery', startup_weak:'Startup, weak battery', startup_flat:'Startup, nearly flat battery', dead_battery:'Dead battery: clicks only', startup:'Startup, good battery: crank, catch, settle', catch:'Catch', shutdown:'Switch off', idle:'Idle', limiter:'Governor at the top, no load', rev_blip:'Free rev blip', sweep_onload_up:'Sweep up, full load', sweep_offload_down:'Sweep down, coasting'};
   $('cliplist').innerHTML = groups.filter(([t, f]) => eng.clips.some(f)).map(([t, f]) => `<h3>${t}</h3><div class="clips">` + eng.clips.filter(f).map(c =>
     `<div class="clip"><button data-c="${esc(c.name)}" aria-label="Play ${esc(c.name)}">▶</button><span>${esc(nice[c.name] || (Math.round(c.rpm) + ' rpm'))}<small>${c.kind === 'loop' ? 'loop' : c.seconds + ' s'}${c.kind === 'loop' && !nice[c.name] ? '' : ', ' + Math.round(c.rpm) + ' rpm avg'}</small></span></div>`).join('') + '</div>').join('');
   $('status').textContent = 'Press Start engine. The first start loads the sounds.';
@@ -234,7 +235,7 @@ async function load(c) {
 }
 
 async function loadAll() {
-  const need = eng.clips.filter(c => c.kind === 'loop' || ['startup', 'shutdown'].includes(c.name));
+  const need = eng.clips.filter(c => (c.kind === 'loop' && !c.name.startsWith('crank')) || c.name.startsWith('startup') || ['shutdown', 'dead_battery'].includes(c.name));
   let done = 0;
   await Promise.all(need.map(c => load(c).then(() => { $('status').textContent = `Loading sounds ${++done} of ${need.length}…`; })));
 }
@@ -260,8 +261,14 @@ $('start').onclick = async () => {
   if (running) return;
   $('start').disabled = true;
   await loadAll();
-  const st = eng.clips.find(c => c.name === 'startup');
-  playOne('startup');
+  const bat = $('battery').value;
+  if (bat === 'dead') {
+    if (bufs.dead_battery) playOne('dead_battery');
+    $('status').textContent = 'Click… click. The battery is dead: nothing turns.';
+    $('start').disabled = false; return;
+  }
+  const st = eng.clips.find(c => c.name === (bat === 'good' ? 'startup' : 'startup_' + bat)) || eng.clips.find(c => c.name === 'startup');
+  playOne(st.name);
   makeVoices();
   running = true; phase = 'starting'; startT = ctx.currentTime;
   // Hand over from the startup clip to the live loops after it has settled
@@ -437,7 +444,7 @@ const CHASSIS = [
   { id: 'gear_whine', label: 'Gearbox whine', loop: 'gear_whine' },
   { id: 'axle_whine', label: 'Differential whine', loop: 'axle_whine' },
   { id: 'brake_squeal', label: 'Brake squeak (hold to brake)', loop: 'brake_squeal' },
-  { id: 'bang', label: 'Suspension bangs', shot: 'bang' },
+  { id: 'bang', label: 'Suspension thumps over bumps', shot: 'bang' },
   { id: 'creak', label: 'Spring squeaks and body creaks', shot: 'creak' },
   { id: 'groan', label: 'Frame groans under load', shot: 'groan' },
   { id: 'rattle', label: 'Body rattles', shot: 'rattle' }];
@@ -475,7 +482,7 @@ function fxUi() {
   br.addEventListener('pointerdown', e => { e.preventDefault(); braking = true; br.classList.add('down'); });
   const up = () => { braking = false; br.classList.remove('down'); };
   br.addEventListener('pointerup', up); br.addEventListener('pointercancel', up); br.addEventListener('pointerleave', up);
-  $('bump').onclick = async () => { await audio(); fxShot('bang', 1); setTimeout(() => fxShot('creak', 0.7), 180 + Math.random() * 200); if (Math.random() < 0.6) setTimeout(() => fxShot('rattle', 0.6), 90); };
+  $('bump').onclick = async () => { await audio(); bumpHit(1); };
   $('fxReset').onclick = () => { for (const f of ALLFX) fxVal[f.id] = f.def ?? 0; fxSync(); fxSave(); applyTone(); };
   $('mixDl').onclick = async () => {
     const filename = `${eng.id}-effects.json`;
@@ -523,11 +530,49 @@ async function fxLoop(name) {
 function fxSilence() { if (!ctx) return; for (const l of Object.values(fxLoops)) if (l.g) l.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); }
 
 async function fxShot(kind, strength) {
+  if (kind === 'bang') return bumpHit(strength);
   const list = FX.shots[kind]; if (!list || !list.length) return;
   const buf = await fxLoad(list[Math.floor(Math.random() * list.length)]);
   const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = 0.85 + Math.random() * 0.3;
   const g = ctx.createGain(); g.gain.value = strength * (0.6 + Math.random() * 0.4);
   s.connect(g).connect(fxBus); s.start();
+}
+
+// A wheel hitting a bump: the axle and springs thump (a deep falling note),
+// the chassis clanks dull and low, and loose metal rattles a moment after.
+// No squeaks.
+async function bumpHit(strength) {
+  const t = ctx.currentTime, k = strength * (0.7 + Math.random() * 0.3);
+  const o = ctx.createOscillator(); o.type = 'sine';
+  const f0 = 70 + Math.random() * 15;
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 0.18);
+  const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, t);
+  og.gain.exponentialRampToValueAtTime(1.1 * k, t + 0.008); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+  o.connect(og).connect(fxBus); o.start(t); o.stop(t + 0.35);
+  // Body of the thud: low noise burst
+  const n = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.25), ctx.sampleRate), d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.04));
+  const ns = ctx.createBufferSource(); ns.buffer = n;
+  const nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 220; nf.Q.value = 0.7;
+  const ng = ctx.createGain(); ng.gain.value = 0.9 * k;
+  ns.connect(nf).connect(ng).connect(fxBus); ns.start(t);
+  // Dull clank: a chassis bang, slowed and with the top cut
+  const list = FX.shots.bang;
+  if (list && list.length) {
+    const buf = await fxLoad(list[Math.floor(Math.random() * list.length)]);
+    const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = 0.55 + Math.random() * 0.15;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.5;
+    const g = ctx.createGain(); g.gain.value = 0.55 * k;
+    s.connect(lp).connect(g).connect(fxBus); s.start(t + 0.01);
+  }
+  // Loose metal settling, low and short
+  if (FX.shots.rattle && Math.random() < 0.7) {
+    const rb = await fxLoad(FX.shots.rattle[Math.floor(Math.random() * FX.shots.rattle.length)]);
+    const r = ctx.createBufferSource(); r.buffer = rb; r.playbackRate.value = 0.7;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500;
+    const g = ctx.createGain(); g.gain.value = 0.25 * k;
+    r.connect(lp).connect(g).connect(fxBus); r.start(t + 0.06 + Math.random() * 0.05);
+  }
 }
 
 // Called every frame while the engine runs (r = 0 when not running)
