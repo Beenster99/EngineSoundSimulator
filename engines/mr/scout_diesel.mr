@@ -1,4 +1,5 @@
 // Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// knock-tuning: hz=476 q=0.8 level=0.332 tick=0.1 body=1 rattle=0.8 echo=0.5 tone=2500 depth=3
 // Open this file in the builder to change it there, or edit it here by hand.
 // engine-builder: {"version":1,"values":{"dieselIdleSpeed":650,"injection":"mechanical","dieselNoise":1.3,"exhaustRouting":"single","valves":"2","fuel":"diesel","impulseResponse":"real_engine_0","limiterTime":0.15,"starterSpeed":190,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":45,"pipeLength":2200,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":3.5,"tireRadius":400,"rollingResistance":235,"brakeForce":0,"name":"Dead Iron Scout, diesel conversion 4","layout":"inline4","bore":90.5,"stroke":88.9,"rodLength":155.6,"compression":23,"redline":3600,"revLimit":3740,"flywheel":17.1,"intakeDuration":200,"exhaustDuration":204,"intakeLift":10,"exhaustLift":9.5,"lobeSeparation":114,"throttleFlow":320,"runnerLength":400,"plenumVolume":1.4,"primaryLength":557,"timingMaxRpm":2500,"mass":1600,"finalDrive":4.9,"gears":"7, 4.33, 2.67, 1.65, 1.02","clutchTorque":678}}
 

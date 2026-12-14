@@ -1,4 +1,5 @@
 // Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// knock-tuning: hz=497 q=0.8 level=0.328 tick=0.1 body=1 rattle=0.8 echo=0.5 tone=2500 depth=3
 // Open this file in the builder to change it there, or edit it here by hand.
 // engine-builder: {"version":1,"values":{"dieselIdleSpeed":600,"injection":"mechanical","dieselNoise":1.3,"exhaustRouting":"per_bank","valves":"2","fuel":"diesel","impulseResponse":"real_engine_2","limiterTime":0.15,"starterSpeed":190,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":50,"pipeLength":2600,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":3.5,"tireRadius":400,"rollingResistance":287,"brakeForce":0,"name":"Dead Iron Wayfarer, light diesel V8","layout":"v8_cross_classic","bore":88,"stroke":80,"rodLength":140,"compression":21,"redline":3200,"revLimit":3330,"flywheel":23.6,"intakeDuration":200,"exhaustDuration":204,"intakeLift":9.7,"exhaustLift":9.2,"lobeSeparation":114,"throttleFlow":480,"runnerLength":400,"plenumVolume":2.3,"primaryLength":597,"timingMaxRpm":2200,"mass":1950,"finalDrive":3.6,"gears":"6, 3.83, 2.45, 1.56, 1","clutchTorque":990}}
 

@@ -53,8 +53,13 @@
    "knock": {
     "hz": 476,
     "q": 0.8,
-    "level": 1.52,
-    "tick": 0.25
+    "level": 0.332,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -72,8 +77,13 @@
    "knock": {
     "hz": 497,
     "q": 0.8,
-    "level": 1.5,
-    "tick": 0.25
+    "level": 0.328,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -90,8 +100,13 @@
    "knock": {
     "hz": 420,
     "q": 0.8,
-    "level": 1.6,
-    "tick": 0.25
+    "level": 0.35,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -108,8 +123,13 @@
    "knock": {
     "hz": 420,
     "q": 0.8,
-    "level": 1.6,
-    "tick": 0.25
+    "level": 0.35,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -126,8 +146,13 @@
    "knock": {
     "hz": 382,
     "q": 0.8,
-    "level": 1.67,
-    "tick": 0.25
+    "level": 0.365,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -145,8 +170,13 @@
    "knock": {
     "hz": 329,
     "q": 0.8,
-    "level": 1.98,
-    "tick": 0.25
+    "level": 0.433,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -163,8 +193,13 @@
    "knock": {
     "hz": 309,
     "q": 0.8,
-    "level": 1.83,
-    "tick": 0.25
+    "level": 0.4,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -181,8 +216,13 @@
    "knock": {
     "hz": 248,
     "q": 0.8,
-    "level": 2.02,
-    "tick": 0.25
+    "level": 0.442,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {
@@ -199,8 +239,13 @@
    "knock": {
     "hz": 223,
     "q": 0.8,
-    "level": 2.12,
-    "tick": 0.25
+    "level": 0.464,
+    "tick": 0.1,
+    "body": 1,
+    "rattle": 0.8,
+    "echo": 0.5,
+    "depth": 3,
+    "tone": 2500
    }
   },
   {

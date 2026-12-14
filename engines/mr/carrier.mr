@@ -1,4 +1,5 @@
 // Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// knock-tuning: hz=420 q=0.8 level=0.35 tick=0.1 body=1 rattle=0.8 echo=0.5 tone=2500 depth=3
 // Open this file in the builder to change it there, or edit it here by hand.
 // engine-builder: {"version":1,"values":{"dieselIdleSpeed":560,"injection":"mechanical","dieselNoise":1.3,"exhaustRouting":"single","valves":"2","fuel":"diesel","impulseResponse":"default_0","limiterTime":0.15,"starterSpeed":170,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":67,"pipeLength":3500,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":6,"tireRadius":610,"rollingResistance":1398,"brakeForce":0,"name":"Dead Iron Carrier, diesel 6","layout":"inline6","bore":98.4,"stroke":127,"rodLength":222.3,"compression":16,"redline":2400,"revLimit":2500,"flywheel":31.2,"intakeDuration":200,"exhaustDuration":204,"intakeLift":10.8,"exhaustLift":10.3,"lobeSeparation":114,"throttleFlow":540,"runnerLength":400,"plenumVolume":3.5,"primaryLength":645,"timingMaxRpm":1700,"mass":9500,"finalDrive":6.9,"gears":"9.04, 5.82, 3.75, 2.41, 1.55, 1","clutchTorque":2640}}
 

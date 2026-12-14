@@ -1,4 +1,5 @@
 // Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// knock-tuning: hz=329 q=0.8 level=0.433 tick=0.1 body=1 rattle=0.8 echo=0.5 tone=2500 depth=3
 // Open this file in the builder to change it there, or edit it here by hand.
 // engine-builder: {"version":1,"values":{"dieselIdleSpeed":560,"injection":"mechanical","dieselNoise":1.8,"exhaustRouting":"single","valves":"2","fuel":"diesel","impulseResponse":"sharp_0","limiterTime":0.15,"starterSpeed":170,"camAdvance":0,"idleOpening":0.3,"exhaustVolume":1,"collectorDiameter":79,"pipeLength":3800,"timingIdle":4,"timingMax":16,"dragCoefficient":0.8,"frontalArea":6,"tireRadius":610,"rollingResistance":1442,"brakeForce":0,"name":"Dead Iron Surveyor III (V3 pilot), multifuel 6","layout":"inline6","bore":115.8,"stroke":127,"rodLength":222.3,"compression":22,"redline":2400,"revLimit":2500,"flywheel":40.1,"intakeDuration":200,"exhaustDuration":204,"intakeLift":12.7,"exhaustLift":12.2,"lobeSeparation":114,"throttleFlow":750,"runnerLength":400,"plenumVolume":4.8,"primaryLength":701,"timingMaxRpm":1700,"mass":9800,"finalDrive":10,"gears":"6.7, 4.16, 2.59, 1.61, 1","clutchTorque":2490}}
 

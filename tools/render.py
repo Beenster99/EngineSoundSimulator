@@ -38,7 +38,10 @@ def knock_args(eng):
     k = eng.get("knock")
     if not k:
         return []
-    return ["--knock-hz", str(k["hz"]), "--knock-q", str(k["q"]), "--knock-level", str(k["level"]), "--tick-level", str(k["tick"])]
+    flags = {"hz": "--knock-hz", "q": "--knock-q", "level": "--knock-level", "tick": "--tick-level",
+             "body": "--knock-body", "rattle": "--knock-rattle", "echo": "--knock-echo",
+             "jitter": "--knock-jitter", "tone": "--knock-tone", "depth": "--knock-depth"}
+    return [a for key, flag in flags.items() if key in k for a in (flag, str(k[key]))]
 
 
 def run_export(eng, out, clips, extra, sim_hz):

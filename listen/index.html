@@ -37,6 +37,7 @@ nav button small{display:block;font-weight:400;font-size:13px;opacity:.8}
 .btn.go{background:var(--olive);color:#fff}.btn.stop{background:var(--red);color:#fff}
 .btn[disabled]{opacity:.45;cursor:default}
 .btn.pedal{flex:1 1 220px;min-height:72px;font-size:22px;background:#3c4146;color:#fff;touch-action:none;user-select:none}
+.btn.down{background:var(--amber);color:#1a1a1a}
 .btn.pedal.down{background:var(--amber);color:#1a1a1a}
 label{display:block;font-weight:600;margin-top:12px}
 label output{float:right;font-weight:400;color:var(--dim)}
@@ -60,6 +61,12 @@ h3{font:600 16px Barlow,sans-serif;margin:16px 0 8px;color:var(--dim)}
 .scopes h3{color:#b9b29c;margin:0 0 6px;font:600 14px Barlow,sans-serif}
 .info{font:14px/1.6 Barlow,sans-serif;color:#cfc8b3}.info b{color:#f2a33a;font-weight:600}
 .scol{display:grid;gap:12px}
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:4px 20px}
+.fx label{margin-top:6px}
+.fxtop{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:6px}
+.fxtop select{font:600 16px Barlow,sans-serif;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.speed{font:700 28px "Barlow Condensed",sans-serif;color:var(--amber);min-width:5em}
+textarea{width:100%;min-height:120px;font:13px ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 footer{color:var(--dim);font-size:14px;padding:12px 0 40px}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 </style>
@@ -108,6 +115,30 @@ footer{color:var(--dim);font-size:14px;padding:12px 0 40px}
   <div><h3>Spectrum, 20 Hz to 10 kHz (a muffled sound has almost nothing right of 500 Hz)</h3><canvas id="spec" height="190"></canvas></div>
  </div>
 </section>
+<section class="card" style="margin-bottom:20px" aria-labelledby="fxh">
+ <h2 id="fxh">Blend effects over the top</h2>
+ <p class="note">These play over the running engine and follow its revs, load and road speed. Start the engine, then raise any slider from zero. Your settings are kept for each engine.</p>
+ <div class="fxtop">
+  <div><label for="gear" style="margin-top:0">Gear</label><select id="gear"></select></div>
+  <div><div class="note" style="margin:0">Road speed</div><div class="speed" id="speed">0 mph</div></div>
+  <button class="btn" id="brake">Hold to brake</button>
+  <button class="btn" id="bump">Hit a bump</button>
+  <button class="btn" id="fxReset">All effects off</button>
+ </div>
+ <h3>Engine tone</h3><div class="fx" id="fxTone"></div>
+ <h3>Mechanical</h3><div class="fx" id="fxMech"></div>
+ <h3>Driveline and chassis</h3><div class="fx" id="fxChassis"></div>
+ <details style="margin-top:14px"><summary>Settings to save (for the game pack)</summary>
+  <p class="note">This engine's effect settings. Copy them, or download them as a file.</p>
+  <textarea id="mixJson" readonly></textarea>
+  <div class="row"><button class="btn" id="mixDl">Download settings</button></div>
+ </details>
+</section>
+<section class="card" style="margin-bottom:20px" aria-labelledby="kth">
+ <h2 id="kth">Diesel idle knock: four ways (Ranger)</h2>
+ <p class="note">The same Ranger idle with the knock made four ways. The second is what every diesel above now uses. Tell me which is closest, or what is still missing.</p>
+ <div class="clips" id="knocktest"></div>
+</section>
 <section class="card" style="margin-bottom:20px">
  <h2>Every clip</h2>
  <p class="note">At their in-game levels (louder with revs). Loops repeat until pressed again.</p>
@@ -127,6 +158,8 @@ const LAYERS = ['idle', 'coast', 'part', 'full'];
 async function boot() {
   const r = await fetch('data/engines.json');
   DATA = await r.json();
+  FX = await (await fetch('fx/fx.json')).json();
+  fxUi(); knockUi();
   $('engines').innerHTML = DATA.engines.map((e, i) =>
     `<button data-i="${i}" aria-pressed="false">${esc(e.label)}<small>${e.cylinders} cyl ${esc(e.fuel)}, ${e.litres} L</small></button>`).join('');
   $('engines').onclick = ev => { const b = ev.target.closest('button'); if (b) pick(+b.dataset.i); };
@@ -144,10 +177,11 @@ function pick(i) {
   $('ename').textContent = eng.label;
   $('efacts').textContent = `${eng.style}. ${eng.cylinders} cylinders, ${eng.litres} litres, ${eng.fuel}; idles at ${eng.idleRpm} rpm, governed at ${eng.maxRpm} rpm (both from the game).`;
   $('info').innerHTML = [['Cylinders', eng.cylinders], ['Displacement', eng.litres + ' L'], ['Fuel', eng.fuel], ['Idle / governed', eng.idleRpm + ' / ' + eng.maxRpm + ' rpm'],
-    ['Exhaust sound (impulse response)', eng.exhaust || 'stock script'], ['Diesel knock', eng.knock ? eng.knock.hz + ' Hz ring, tick ' + eng.knock.tick : (eng.fuel === 'diesel' ? 'stock 1.4 / 3 kHz' : 'none')],
+    ['Exhaust sound (impulse response)', eng.exhaust || 'stock script'], ['Diesel knock', eng.knock ? (eng.knock.body ? 'deep block model, ' + eng.knock.hz + ' Hz main ring' : eng.knock.hz + ' Hz ring, tick ' + eng.knock.tick) : (eng.fuel === 'diesel' ? 'stock 1.4 / 3 kHz' : 'none')],
     ['Firing rate now', '<span id="fire">0</span> pulses a second']].map(([k, v]) => `${k}: <b>${typeof v === 'string' && v.startsWith('<span') ? v : esc(v)}</b>`).join('<br>');
   $('rpmSet').min = eng.idleRpm; $('rpmSet').max = eng.maxRpm; $('rpmSet').value = eng.idleRpm;
   $('gov').style.left = '100%';
+  fxForEngine();
   bufs = {}; rpm = 0; draw();
   const groups = [['Starting and stopping', c => ['crank','startup','catch','shutdown','idle'].includes(c.name)],
     ['Full load loops', c => c.layer === 'full'], ['Part load loops', c => c.layer === 'part'], ['Coasting loops', c => c.layer === 'coast'],
@@ -175,7 +209,11 @@ $('cliplist').onclick = async ev => {
 };
 
 async function audio() {
-  if (!ctx) { ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination); analyser = ctx.createAnalyser(); analyser.fftSize = 16384; analyser.smoothingTimeConstant = 0.6; master.connect(analyser); }
+  if (!ctx) {
+    ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 16384; analyser.smoothingTimeConstant = 0.6; master.connect(analyser);
+    buildFxGraph();
+  }
   if (ctx.state === 'suspended') await ctx.resume();
 }
 
@@ -207,14 +245,14 @@ function makeVoices() {
     const b = bufs[c.name];
     const s = ctx.createBufferSource(); s.buffer = b.buffer; s.loop = true; s.loopStart = b.a; s.loopEnd = b.b;
     const g = ctx.createGain(); g.gain.value = 0;
-    s.connect(g).connect(master); s.start(0, b.a + Math.random() * (b.b - b.a) * 0.9);
+    s.connect(g).connect(engineBus); s.start(0, b.a + Math.random() * (b.b - b.a) * 0.9);
     voices[c.name] = { s, g, c };
   }
 }
 
 let oneshot = null;
 function playOne(name, when = 0) {
-  const b = bufs[name]; const s = ctx.createBufferSource(); s.buffer = b.buffer; s.connect(master); s.start(ctx.currentTime + when); oneshot = s; return s;
+  const b = bufs[name]; const s = ctx.createBufferSource(); s.buffer = b.buffer; s.connect(engineBus); s.start(ctx.currentTime + when); oneshot = s; return s;
 }
 
 $('start').onclick = async () => {
@@ -247,6 +285,7 @@ $('stop').onclick = () => {
 function stopVoices(fade) {
   for (const v of Object.values(voices)) { try { v.g.gain.setTargetAtTime(0, ctx.currentTime, fade / 3); v.s.stop(ctx.currentTime + fade + 0.1); } catch (e) {} }
   voices = {};
+  fxSilence();
 }
 function stopAll() {
   if (ctx) { stopVoices(0.05); if (oneshot) try { oneshot.stop(); } catch (e) {} if (preview) try { preview.src.stop(); } catch (e) {} }
@@ -309,6 +348,7 @@ function tick(now) {
       load = pedal;
     }
     if (phase === 'run') mixAt(rpm, load); else mixAt(idle, 0, true);
+    fxUpdate(phase === 'run' ? rpm : 0, load, dt);
   }
   draw();
   requestAnimationFrame(tick);
@@ -377,6 +417,182 @@ function draw() {
   $('rpm').textContent = Math.round(rpm);
   $('bar').style.width = Math.min(100, rpm / eng.maxRpm * 100) + '%';
   $('rpmOut').textContent = $('rpmSet').value + ' rpm';
+}
+
+// ---- Effects blended over the engine ----
+let engineBus, eqLow, eqMid, eqHigh, noteEq, misG, fxBus, FX = null;
+const fxBufs = {}, fxLoops = {};
+let fxVal = {}, gearIdx = 0, braking = false, speedMph = 0, misT = 0, shotT = {};
+const TONE = [
+  { id: 'low', label: 'Low tone (bass)', min: -12, max: 12, def: 0, unit: ' dB' },
+  { id: 'mid', label: 'Mid tone', min: -12, max: 12, def: 0, unit: ' dB' },
+  { id: 'high', label: 'High tone (treble)', min: -12, max: 12, def: 0, unit: ' dB' },
+  { id: 'note', label: 'Exhaust note (the firing beat)', min: 0, max: 12, def: 0, unit: ' dB' },
+  { id: 'misfire', label: 'Misfires', min: 0, max: 30, def: 0, unit: ' a minute' }];
+const MECH = [
+  { id: 'mech_knock', label: 'Diesel knock and clatter (recorded)', loop: 'mech_knock' },
+  { id: 'mech_tap', label: 'Tappets', loop: 'mech_tap' },
+  { id: 'idle_rattle', label: 'Tin and glass buzz at idle', loop: 'idle_rattle' }];
+const CHASSIS = [
+  { id: 'gear_whine', label: 'Gearbox whine', loop: 'gear_whine' },
+  { id: 'axle_whine', label: 'Differential whine', loop: 'axle_whine' },
+  { id: 'brake_squeal', label: 'Brake squeak (hold to brake)', loop: 'brake_squeal' },
+  { id: 'bang', label: 'Suspension bangs', shot: 'bang' },
+  { id: 'creak', label: 'Spring squeaks and body creaks', shot: 'creak' },
+  { id: 'groan', label: 'Frame groans under load', shot: 'groan' },
+  { id: 'rattle', label: 'Body rattles', shot: 'rattle' }];
+const ALLFX = [...TONE, ...MECH, ...CHASSIS];
+
+function buildFxGraph() {
+  engineBus = ctx.createGain();
+  eqLow = ctx.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 160;
+  eqMid = ctx.createBiquadFilter(); eqMid.type = 'peaking'; eqMid.frequency.value = 800; eqMid.Q.value = 0.9;
+  eqHigh = ctx.createBiquadFilter(); eqHigh.type = 'highshelf'; eqHigh.frequency.value = 3000;
+  noteEq = ctx.createBiquadFilter(); noteEq.type = 'peaking'; noteEq.Q.value = 1.4; noteEq.frequency.value = 40;
+  misG = ctx.createGain();
+  engineBus.connect(eqLow).connect(eqMid).connect(eqHigh).connect(noteEq).connect(misG).connect(master);
+  fxBus = ctx.createGain(); fxBus.connect(master);
+  applyTone();
+}
+
+async function fxLoad(file) {
+  if (fxBufs[file]) return fxBufs[file];
+  const r = await fetch('fx/' + file);
+  return (fxBufs[file] = await ctx.decodeAudioData(await r.arrayBuffer()));
+}
+
+function fxUi() {
+  const slider = f => {
+    const min = f.min ?? 0, max = f.max ?? 100, def = f.def ?? 0;
+    return `<div><label for="fx_${f.id}">${esc(f.label)} <output id="fxo_${f.id}"></output></label><input type="range" id="fx_${f.id}" min="${min}" max="${max}" value="${def}" data-fx="${f.id}"></div>`;
+  };
+  $('fxTone').innerHTML = TONE.map(slider).join('');
+  $('fxMech').innerHTML = MECH.map(slider).join('');
+  $('fxChassis').innerHTML = CHASSIS.map(slider).join('');
+  document.querySelectorAll('input[data-fx]').forEach(el => el.oninput = () => { fxVal[el.dataset.fx] = +el.value; fxShow(); fxSave(); applyTone(); });
+  $('gear').onchange = () => { gearIdx = +$('gear').value; fxShow(); fxSave(); };
+  const br = $('brake');
+  br.addEventListener('pointerdown', e => { e.preventDefault(); braking = true; br.classList.add('down'); });
+  const up = () => { braking = false; br.classList.remove('down'); };
+  br.addEventListener('pointerup', up); br.addEventListener('pointercancel', up); br.addEventListener('pointerleave', up);
+  $('bump').onclick = async () => { await audio(); fxShot('bang', 1); setTimeout(() => fxShot('creak', 0.7), 180 + Math.random() * 200); if (Math.random() < 0.6) setTimeout(() => fxShot('rattle', 0.6), 90); };
+  $('fxReset').onclick = () => { for (const f of ALLFX) fxVal[f.id] = f.def ?? 0; fxSync(); fxSave(); applyTone(); };
+  $('mixDl').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([$('mixJson').value], { type: 'application/json' }));
+    a.download = `${eng.id}-effects.json`; a.click();
+  };
+}
+
+function fxDrive() { return eng.drive || { gears: [6.0, 3.5, 2.1, 1.4, 1.0], axle: 4.5, wheelRadius: 0.4 }; }
+function fxForEngine() {
+  const d = fxDrive();
+  $('gear').innerHTML = ['<option value="0">Neutral (standing)</option>', ...d.gears.map((g, i) => `<option value="${i + 1}">Gear ${i + 1}</option>`)].join('');
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('esb-fx-' + eng.id) || '{}'); } catch (e) {}
+  fxVal = {}; for (const f of ALLFX) fxVal[f.id] = saved.fx?.[f.id] ?? (f.def ?? 0);
+  gearIdx = Math.min(d.gears.length, saved.gear ?? 0); $('gear').value = gearIdx;
+  fxSync(); if (ctx) applyTone();
+}
+function fxSync() { for (const f of ALLFX) { const el = $('fx_' + f.id); if (el) el.value = fxVal[f.id]; } fxShow(); }
+function fxShow() {
+  for (const f of ALLFX) { const o = $('fxo_' + f.id); if (o) o.textContent = f.unit ? (fxVal[f.id] > 0 && f.min < 0 ? '+' : '') + fxVal[f.id] + f.unit : (fxVal[f.id] ? fxVal[f.id] + '%' : 'off'); }
+  $('mixJson').value = JSON.stringify({ engine: eng.id, gear: gearIdx, fx: fxVal }, null, 1);
+}
+function fxSave() { try { localStorage.setItem('esb-fx-' + eng.id, JSON.stringify({ gear: gearIdx, fx: fxVal })); } catch (e) {} }
+function applyTone() {
+  if (!ctx || !eqLow) return; const t = ctx.currentTime;
+  eqLow.gain.setTargetAtTime(fxVal.low || 0, t, 0.05); eqMid.gain.setTargetAtTime(fxVal.mid || 0, t, 0.05);
+  eqHigh.gain.setTargetAtTime(fxVal.high || 0, t, 0.05); noteEq.gain.setTargetAtTime(fxVal.note || 0, t, 0.05);
+}
+
+async function fxLoop(name) {
+  if (fxLoops[name]) return fxLoops[name];
+  const m = FX.loops[name]; fxLoops[name] = { pending: true };
+  const buf = await fxLoad(m.file);
+  const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true;
+  const extra = buf.duration - m.seconds; const a = extra > 0.005 ? Math.min(extra, 1105 / 44100) : 0;
+  s.loopStart = a; s.loopEnd = a + m.seconds;
+  const g = ctx.createGain(); g.gain.value = 0; s.connect(g).connect(fxBus); s.start(0, a + Math.random() * m.seconds * 0.9);
+  return (fxLoops[name] = { s, g });
+}
+function fxSilence() { if (!ctx) return; for (const l of Object.values(fxLoops)) if (l.g) l.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); }
+
+async function fxShot(kind, strength) {
+  const list = FX.shots[kind]; if (!list || !list.length) return;
+  const buf = await fxLoad(list[Math.floor(Math.random() * list.length)]);
+  const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = 0.85 + Math.random() * 0.3;
+  const g = ctx.createGain(); g.gain.value = strength * (0.6 + Math.random() * 0.4);
+  s.connect(g).connect(fxBus); s.start();
+}
+
+// Called every frame while the engine runs (r = 0 when not running)
+function fxUpdate(r, load, dt) {
+  if (!FX || !ctx || !eng) return;
+  const idle = eng.idleRpm, top = eng.maxRpm, t = ctx.currentTime;
+  const rn = r > 0 ? Math.max(0, Math.min(1, (r - idle) / (top - idle))) : 0;
+  const d = fxDrive();
+  const g = gearIdx > 0 ? d.gears[gearIdx - 1] : 0;
+  const target = (g && r > 0) ? r / (g * d.axle) * 2 * Math.PI * d.wheelRadius * 60 / 1609.34 : 0;
+  speedMph += (target - speedMph) * Math.min(1, dt * (target < speedMph && braking ? 3 : 1.5));
+  if (!g) speedMph *= braking ? 0.9 : 0.995;
+  $('speed').textContent = Math.round(speedMph) + ' mph';
+  const nearIdle = r > 0 ? Math.max(0, 1 - (r - idle) / 200) : 0;
+  const moving = Math.min(1, speedMph / 10);
+  // The exhaust note follows the firing frequency
+  if (r > 0) noteEq.frequency.setTargetAtTime(Math.max(25, r / 120 * eng.cylinders), t, 0.03);
+  const loops = {
+    mech_knock: [r > 0 ? 1 - 0.4 * rn : 0, Math.max(0.5, Math.min(2, r / idle * 0.9))],
+    mech_tap: [r > 0 ? 0.8 : 0, Math.max(0.5, Math.min(2.5, r / idle))],
+    idle_rattle: [nearIdle, 1],
+    gear_whine: [g && r > 0 ? (0.25 + 0.75 * load) * (0.35 + 0.65 * rn) : 0, 0.6 + 0.9 * rn],
+    axle_whine: [moving * (0.6 + 0.4 * (1 - load)), 0.5 + speedMph / 45],
+    brake_squeal: [braking && speedMph > 2 ? Math.min(1, speedMph / 15) : 0, 0.85 + speedMph / 120]};
+  for (const [name, [w, rate]] of Object.entries(loops)) {
+    const v = (fxVal[name] || 0) / 100;
+    if (v <= 0 && !fxLoops[name]) continue;
+    if (!fxLoops[name]) { fxLoop(name); continue; }
+    const l = fxLoops[name]; if (l.pending) continue;
+    l.g.gain.setTargetAtTime(v * w * 1.2, t, 0.06);
+    l.s.playbackRate.setTargetAtTime(rate, t, 0.06);
+  }
+  // Misfires: a firing drops out
+  if (r > 0 && fxVal.misfire > 0) {
+    misT -= dt;
+    if (misT <= 0) {
+      const gap = 120 / r / eng.cylinders;
+      misG.gain.cancelScheduledValues(t); misG.gain.setValueAtTime(1, t);
+      misG.gain.linearRampToValueAtTime(0.2, t + 0.004); misG.gain.setValueAtTime(0.2, t + gap * 1.1); misG.gain.linearRampToValueAtTime(1, t + gap * 1.6);
+      misT = (60 / fxVal.misfire) * (0.4 + Math.random() * 1.2);
+    }
+  }
+  // Chassis one-shots: more often the faster and harder the truck goes
+  const rates = { bang: moving * (0.3 + speedMph / 30) / 6, creak: (moving * 0.8 + load * 0.3) / 4, groan: load * moving / 7, rattle: (moving + nearIdle * 0.3 + rn * 0.5) / 4 };
+  for (const [k, per] of Object.entries(rates)) {
+    const v = (fxVal[k] || 0) / 100; if (v <= 0 || r <= 0) continue;
+    if (Math.random() < per * v * 2 * dt) fxShot(k, 0.4 + 0.6 * v);
+  }
+}
+
+function knockUi() {
+  const names = [['a', 'As before: the sharp tick'], ['v2', 'Deeper and further back (now on every diesel)'], ['v3', 'Deeper, rattlier'], ['v4', 'Heavy banging']];
+  $('knocktest').innerHTML = names.map(([f, l]) => `<div class="clip"><button data-k="${f}" aria-label="Play ${esc(l)}">▶</button><span>${esc(l)}<small>Ranger idle, 8 s</small></span></div>`).join('');
+  let cur = null;
+  $('knocktest').onclick = async ev => {
+    const b = ev.target.closest('button[data-k]'); if (!b) return;
+    await audio();
+    const was = b.classList.contains('on');
+    if (cur) { try { cur.s.stop(); } catch (e) {} cur.b.classList.remove('on'); cur.b.textContent = '▶'; cur = null; }
+    if (was) return;
+    const buf = await fxLoadAbs('knocktest/' + b.dataset.k + '.mp3');
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(master); s.start();
+    b.classList.add('on'); b.textContent = '■'; cur = { s, b };
+    s.onended = () => { if (cur && cur.s === s) { b.classList.remove('on'); b.textContent = '▶'; cur = null; } };
+  };
+}
+async function fxLoadAbs(path) {
+  if (fxBufs[path]) return fxBufs[path];
+  const r = await fetch(path); return (fxBufs[path] = await ctx.decodeAudioData(await r.arrayBuffer()));
 }
 
 boot().catch(e => { $('status').textContent = 'Could not load the engine data: ' + e.message; });

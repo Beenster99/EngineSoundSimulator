@@ -1,0 +1,172 @@
+name: Release
+
+# Push a tag v<VERSION> (VERSION file) to build a release:
+#   1. render (Linux): builds the exporter with our patch, renders every
+#      engine, builds the listening bench and the game sound pack
+#   2. windows: builds Engine Simulator (app and exporter) with our patch,
+#      adds the Dead Iron engines and the bench, zips it
+#   3. publish: a GitHub release with both zips and that version's notes
+#      from CHANGELOG.md
+# Run it by hand (Actions > Release > Run workflow) to build the zips
+# without publishing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Version
+        id: version
+        run: |
+          v=$(tr -d '[:space:]' < VERSION)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ "${GITHUB_REF_NAME}" != "v$v" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match VERSION ($v)"; exit 1
+          fi
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsdl2-dev libsdl2-image-dev flex bison ffmpeg
+          pip install numpy
+
+      - name: Build the exporter with our patch
+        run: scripts/build_engine_sim.sh
+
+      - name: Render every engine
+        env:
+          ENGINE_SIM_BIN: engine-sim/build
+        run: |
+          node tools/make_engines.mjs
+          python3 tools/render.py
+          python3 tools/page.py
+
+      - name: Game sound pack
+        run: |
+          v=${{ steps.version.outputs.version }}
+          python3 tools/pack.py --version "$v"
+          cd dist && zip -qr "EngineSoundPack-$v.zip" "EngineSoundPack-$v"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench
+          path: listen/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pack
+          path: dist/EngineSoundPack-*.zip
+          compression-level: 0
+
+  windows:
+    needs: render
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Apply our patch to Engine Simulator
+        working-directory: engine-sim
+        run: git apply ../patches/0001-exporter-crank-and-knock.patch
+
+      - name: Install Flex and Bison
+        shell: pwsh
+        run: |
+          for ($i = 1; $i -le 4; $i++) {
+            choco install winflexbison3 --yes --no-progress
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds 20
+          }
+          "FLEX_EXECUTABLE=$((Get-Command win_flex.exe).Source)" | Out-File $env:GITHUB_ENV -Append
+          "BISON_EXECUTABLE=$((Get-Command win_bison.exe).Source)" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Install SDL2
+        run: vcpkg install sdl2:x64-windows sdl2-image:x64-windows
+
+      - name: Configure and build
+        working-directory: engine-sim
+        shell: pwsh
+        run: |
+          cmake -S . -B build -A x64 `
+            "-DFLEX_EXECUTABLE=$env:FLEX_EXECUTABLE" `
+            "-DBISON_EXECUTABLE=$env:BISON_EXECUTABLE" `
+            "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cmake --build build --config Release --parallel
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Package Engine Simulator
+        working-directory: engine-sim
+        shell: pwsh
+        run: ./scripts/package-windows.ps1 -BuildDir build -Config Release -OutDir dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: bench
+          path: bench
+
+      - name: Our release folder
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.render.outputs.version }}
+        run: |
+          $name = "EngineSoundSimulator-$env:VERSION-windows-x64"
+          $out = "out/$name"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $staged = Get-ChildItem engine-sim/dist/stage -Directory | Select-Object -First 1
+          Copy-Item -Recurse $staged.FullName "$out/Engine Simulator"
+          $engines = "$out/Engine Simulator/assets/engines/dead-iron"
+          New-Item -ItemType Directory -Force $engines | Out-Null
+          Copy-Item engines/mr/*.mr $engines
+          Copy-Item -Recurse bench "$out/bench"
+          Copy-Item release/serve.ps1 "$out/serve.ps1"
+          Set-Content "$out/Open sound bench.bat" "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0serve.ps1`"" -Encoding ascii
+          (Get-Content release/README.txt -Raw).Replace("{VERSION}", $env:VERSION) | Set-Content "$out/README.txt"
+          Copy-Item CHANGELOG.md "$out/CHANGELOG.md"
+          # The app loads a Dead Iron engine with no errors
+          & "$out/Engine Simulator/engine-sim-export.exe" --script "$engines/ranger.mr" --clips idle --formats wav --out smoke
+          if ($LASTEXITCODE -ne 0) { throw "engine-sim-export could not render ranger.mr from the release folder" }
+          Compress-Archive -Path $out -DestinationPath "out/$name.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/*.zip
+          compression-level: 0
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: [render, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          pattern: "{pack,windows}"
+          merge-multiple: true
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v=${{ needs.render.outputs.version }}
+          awk -v v="$v" '$0 ~ "^## " {p = ($2 == v)} p' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Release $v" > notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ needs.render.outputs.version }}
+          gh release create "v$v" assets/*.zip --title "Engine Sound Simulator $v" --notes-file notes.md

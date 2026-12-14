@@ -1,0 +1,62 @@
+{
+ "about": "Effect layers copied from Dead Iron UE (Data/Sounds, commit 100ab5bf): ElevenLabs sound effects on the project's paid plan (commercial use), see that repo's CREDITS.md files. Loops keep their true length (seconds) so the MP3 start delay can be skipped.",
+ "loops": {
+  "gear_whine": {
+   "file": "gear_whine.mp3",
+   "seconds": 3.7,
+   "from": "Truck/gear_whine.wav"
+  },
+  "axle_whine": {
+   "file": "axle_whine.mp3",
+   "seconds": 3.7,
+   "from": "Truck/axle_whine.wav"
+  },
+  "brake_squeal": {
+   "file": "brake_squeal.mp3",
+   "seconds": 2.7,
+   "from": "Truck/brake_squeal.wav"
+  },
+  "idle_rattle": {
+   "file": "idle_rattle.mp3",
+   "seconds": 4.35925,
+   "from": "Truck/idle_rattle.wav"
+  },
+  "mech_knock": {
+   "file": "mech_knock.mp3",
+   "seconds": 9.823333,
+   "from": "Engines/mech_knock.wav"
+  },
+  "mech_tap": {
+   "file": "mech_tap.mp3",
+   "seconds": 7.298833,
+   "from": "Engines/mech_tap.wav"
+  }
+ },
+ "shots": {
+  "bang": [
+   "bang_00.mp3",
+   "bang_03.mp3",
+   "bang_06.mp3",
+   "bang_09.mp3"
+  ],
+  "creak": [
+   "creak_00.mp3",
+   "creak_05.mp3",
+   "creak_10.mp3",
+   "creak_15.mp3",
+   "creak_20.mp3",
+   "creak_25.mp3"
+  ],
+  "groan": [
+   "groan_00.mp3",
+   "groan_05.mp3",
+   "groan_10.mp3"
+  ],
+  "rattle": [
+   "rattle_00.mp3",
+   "rattle_04.mp3",
+   "rattle_08.mp3",
+   "rattle_12.mp3"
+  ]
+ }
+}

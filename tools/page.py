@@ -30,6 +30,7 @@ def copy_clips(d, src):
         shutil.copy(src / "mp3" / c["file"], out / "audio" / d["id"] / c["file"])
 
 
+game = json.loads((ROOT / "game/dead-iron-engines.json").read_text())
 engines = []
 for eng in load_engines():
     src = ROOT / "renders" / eng["id"]
@@ -39,6 +40,9 @@ for eng in load_engines():
     d["dir"] = f"audio/{eng['id']}/"
     d["exhaust"] = eng.get("impulseResponse") or json.loads((ROOT / "engines/characters.json").read_text())["defaults"][eng["fuel"] if eng["fuel"] == "diesel" else "petrol"]["impulseResponse"]
     d["knock"] = eng.get("knock")
+    veh = game["vehicles"].get(eng["vehicle"], {})
+    if veh.get("gears"):
+        d["drive"] = {"gears": veh["gears"], "axle": veh["axle"], "wheelRadius": veh["wheelRadius"]}
     copy_clips(d, src)
     engines.append(d)
 # Stock reference engines (tools/import_reference.py) go last
@@ -47,9 +51,12 @@ for src in sorted((ROOT / "renders").glob("ref_*")):
     d["dir"] = f"audio/{d['id']}/"
     copy_clips(d, src)
     engines.append(d)
-game = json.loads((ROOT / "game/dead-iron-engines.json").read_text())
 about = (f"Rendered with Engine Simulator community edition (kadaxo/engine-sim-community-ultimate @ 86d84c3) "
          f"from Dead Iron UE engine data @ {game['commit'][:8]}. Exhaust and engine block only: no starter motor whine, "
          f"gearbox, tyres or wind.")
+# Effect layers (listen/fx) and the knock comparison (renders/knocktest)
+shutil.copytree(ROOT / "listen/fx", out / "fx", ignore=shutil.ignore_patterns("CREDITS.md"))
+if (ROOT / "renders/knocktest").exists():
+    shutil.copytree(ROOT / "renders/knocktest", out / "knocktest")
 (out / "data/engines.json").write_text(json.dumps({"about": about, "engines": engines}))
 print(f"{len(engines)} engines -> {out}")

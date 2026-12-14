@@ -103,6 +103,13 @@ function pipework(text, c, e) {
     text = text.replace(/(primary_flow_rate: k_carb\([\d.]+\)),\n(\s+)collector_cross_section_area: (.*),\n\s+velocity_decay: 1\.0/,
         (m, pf, ind, cs) => `${pf},\n${ind}collector_cross_section_area: ${cs},\n${ind}velocity_decay: 0.8,\n${ind}volume: ${Math.round(8 + litres * 3)}.0 * units.L`);
     text = text.replace(/(exhaust_system exhaust1\(\n\s+es_params,\n\s+length: )([\d.]+)/, (m, a, l) => a + (Number(l) * 0.96).toFixed(1));
+    // Our knock tuning travels with the script, so Engine Simulator's own app
+    // (LOAD ENGINE) and engine-sim-export without --knock-* use it too
+    if (c.knock) {
+        const keys = ['hz', 'q', 'level', 'tick', 'body', 'rattle', 'echo', 'jitter', 'tone', 'depth'];
+        const line = '// knock-tuning: ' + keys.filter(k => k in c.knock).map(k => `${k}=${c.knock[k]}`).join(' ');
+        text = text.replace(/^(\/\/ Made with[^\n]*\n)/, `$1${line}\n`);
+    }
     return text;
 }
 

@@ -1,8 +1,17 @@
 diff --git a/include/engine_noise_sound.h b/include/engine_noise_sound.h
-index 647bc36..95c7bd8 100644
+index 647bc36..b2e500e 100644
 --- a/include/engine_noise_sound.h
 +++ b/include/engine_noise_sound.h
-@@ -25,6 +25,17 @@ class EngineNoiseSound {
+@@ -3,6 +3,8 @@
+ 
+ #include "synth_dsp.h"
+ 
++#include <string>
++
+ // A diesel's engine noise, driven by two control channels from the
+ // simulation, both in the exhaust channels' units (the simulation scales
+ // them by the same per-cylinder gains): the cylinders' combustion pressure
+@@ -25,12 +27,59 @@ class EngineNoiseSound {
          // One output sample from this sample's pressure rise and tick level
          float render(float rise, float tick, const Settings &settings);
  
@@ -14,12 +23,54 @@ index 647bc36..95c7bd8 100644
 +            float blockHz1 = 1400.0f, blockQ1 = 1.2f;
 +            float blockHz2 = 3000.0f, blockQ2 = 2.5f, block2Level = 0.6f;
 +            float knockLevel = 1.0f, tickLevel = 1.0f;
++
++            // Our "body" model (0 = the stock two-ring knock). Each firing
++            // rings a bank of block modes from a deep thud (0.28 x ring Hz)
++            // up to 2.3 x, gets a noisy rattle while the pressure rises, varies
++            // from firing to firing, and is smeared by a short diffuse echo
++            // inside the engine's own castings, so the knock sits inside the
++            // engine rather than clicking in front of it.
++            float body = 0.0f;        // 0..1: stock rings -> body model
++            float rattle = 0.5f;      // noise rattle under each knock
++            float bodyEcho = 0.35f;   // 0..1 diffuse echo in the block
++            float jitter = 0.35f;     // firing-to-firing level change (0..1)
++            float knockTone = 3500.0f;// lowpass on the knock, Hz
++            float depth = 1.0f;       // weight of the two deepest block modes
 +        };
 +        static Tuning tuning;
++
++        // Sets the tuning from an engine script: stock, then the values on a
++        // "// knock-tuning: hz=420 q=0.8 level=0.35 body=1 ..." line if the
++        // script has one (keys: hz q level tick body rattle echo jitter tone
++        // depth). Returns whether the script had the line.
++        static bool tuneFromScript(const std::string &scriptText);
 +
      private:
          synth_dsp::Bandpass m_blockBand1, m_blockBand2, m_tickBand, m_tickRing;
          float m_tickEnvelope = 0;
+         float m_lastTick = 0;
+         synth_dsp::Noise m_noise{ 0x85EBCA6Bu };
+         bool m_filtersSet = false;
++
++        // Body model
++        static constexpr int Modes = 6;
++        synth_dsp::Bandpass m_modes[Modes], m_rattleBand;
++        float m_modeGain[Modes] = {};
++        float m_env = 0, m_jitterGain = 1, m_jitterTimer = 0, m_lp = 0, m_lpCoef = 0;
++        synth_dsp::Noise m_bodyNoise{ 0x27D4EB2Fu };
++        static constexpr int Combs = 4, Allpasses = 2;
++        float *m_comb[Combs] = {}, *m_ap[Allpasses] = {};
++        int m_combLen[Combs] = {}, m_apLen[Allpasses] = {}, m_combPos[Combs] = {}, m_apPos[Allpasses] = {};
++        float m_combLp[Combs] = {};
++        float bodyModel(float x, float fs);
++    public:
++        ~EngineNoiseSound();
++        EngineNoiseSound() = default;
++        EngineNoiseSound(const EngineNoiseSound &) = delete;
++        EngineNoiseSound &operator=(const EngineNoiseSound &o);
+ };
+ 
+ #endif /* ATG_ENGINE_SIM_ENGINE_NOISE_SOUND_H */
 diff --git a/include/game_audio/exporter.h b/include/game_audio/exporter.h
 index 912b059..c8946ab 100644
 --- a/include/game_audio/exporter.h
@@ -44,19 +95,103 @@ index 912b059..c8946ab 100644
  
          Normalization normalization = Normalization::Loudness;
 diff --git a/src/engine_noise_sound.cpp b/src/engine_noise_sound.cpp
-index 3844089..c811790 100644
+index 3844089..09a1b80 100644
 --- a/src/engine_noise_sound.cpp
 +++ b/src/engine_noise_sound.cpp
-@@ -3,6 +3,8 @@
+@@ -2,6 +2,92 @@
+ 
  #include <algorithm>
  #include <cmath>
- 
++#include <sstream>
++
 +EngineNoiseSound::Tuning EngineNoiseSound::tuning;
 +
++bool EngineNoiseSound::tuneFromScript(const std::string &text) {
++    tuning = Tuning();
++    const std::string tag = "// knock-tuning:";
++    const size_t at = text.find(tag);
++    if (at == std::string::npos) return false;
++    const size_t end = text.find('\n', at);
++    std::istringstream line(text.substr(at + tag.size(), end == std::string::npos ? std::string::npos : end - at - tag.size()));
++    std::string pair;
++    while (line >> pair) {
++        const size_t eq = pair.find('=');
++        if (eq == std::string::npos) continue;
++        const std::string k = pair.substr(0, eq);
++        float v = 0;
++        try { v = std::stof(pair.substr(eq + 1)); } catch (...) { continue; }
++        if (k == "hz") { tuning.blockHz1 = v; tuning.blockHz2 = v * 2.2f; }
++        else if (k == "q") { tuning.blockQ1 = v; tuning.blockQ2 = v * 1.6f; }
++        else if (k == "level") tuning.knockLevel = v;
++        else if (k == "tick") tuning.tickLevel = v;
++        else if (k == "body") tuning.body = v;
++        else if (k == "rattle") tuning.rattle = v;
++        else if (k == "echo") tuning.bodyEcho = v;
++        else if (k == "jitter") tuning.jitter = v;
++        else if (k == "tone") tuning.knockTone = v;
++        else if (k == "depth") tuning.depth = v;
++    }
++    return true;
++}
++
++EngineNoiseSound::~EngineNoiseSound() {
++    for (auto &b : m_comb) delete[] b;
++    for (auto &b : m_ap) delete[] b;
++}
++
++// Assignment resets the sound (the synthesizer assigns a fresh one)
++EngineNoiseSound &EngineNoiseSound::operator=(const EngineNoiseSound &) {
++    for (auto &b : m_comb) { delete[] b; b = nullptr; }
++    for (auto &b : m_ap) { delete[] b; b = nullptr; }
++    m_filtersSet = false; m_tickEnvelope = 0; m_lastTick = 0;
++    m_env = 0; m_jitterGain = 1; m_jitterTimer = 0; m_lp = 0;
++    return *this;
++}
++
++float EngineNoiseSound::bodyModel(float x, float fs) {
++    // Firing-to-firing variation: a new level every 10-40 ms
++    m_jitterTimer -= 1.0f;
++    if (m_jitterTimer <= 0) {
++        m_jitterGain = 1.0f + tuning.jitter * m_bodyNoise.next();
++        m_jitterTimer = fs * (0.010f + 0.030f * (0.5f + 0.5f * m_bodyNoise.next()));
++    }
++    const float e = x * m_jitterGain;
++
++    float modes = 0;
++    for (int i = 0; i < Modes; ++i) modes += m_modeGain[i] * m_modes[i].process(e);
++
++    // Rattle: noise shaped by the pressure rise's envelope
++    const float a = std::abs(e);
++    m_env = (a > m_env) ? a + (m_env - a) * 0.6f : m_env * (1.0f - 1.0f / (0.015f * fs));
++    const float rattle = tuning.rattle * 3.0f * m_env * m_rattleBand.process(m_bodyNoise.next());
++
++    float dry = modes + rattle;
++    m_lp += m_lpCoef * (dry - m_lp);
++    dry = m_lp;
++
++    // Diffuse echo inside the block: 4 damped combs, 2 allpasses
++    float wet = 0;
++    for (int i = 0; i < Combs; ++i) {
++        float &d = m_comb[i][m_combPos[i]];
++        m_combLp[i] += 0.45f * (d - m_combLp[i]);
++        wet += d;
++        d = dry + 0.62f * m_combLp[i];
++        m_combPos[i] = (m_combPos[i] + 1) % m_combLen[i];
++    }
++    wet *= 0.25f;
++    for (int i = 0; i < Allpasses; ++i) {
++        float &d = m_ap[i][m_apPos[i]];
++        const float y = d - 0.6f * wet;
++        d = wet + 0.6f * y;
++        wet = y;
++        m_apPos[i] = (m_apPos[i] + 1) % m_apLen[i];
++    }
++    return dry * (1.0f - 0.5f * tuning.bodyEcho) + wet * tuning.bodyEcho * 1.5f;
++}
+ 
  float EngineNoiseSound::render(float rise, float tick, const Settings &settings) {
      const float x = rise;
-     const float t = tick;
-@@ -15,8 +17,8 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
+@@ -15,17 +101,43 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
      if (!m_filtersSet) {
          // The block and head ring around 1.4 and 3 kHz; the injector's
          // needle and solenoid click higher
@@ -66,34 +201,84 @@ index 3844089..c811790 100644
 +        m_blockBand2.set(tuning.blockHz2, tuning.blockQ2, fs);
          m_tickBand.set(6500.0f, 2.0f, fs);
          m_tickRing.set(3600.0f, 14.0f, fs);
++        static const float ratio[Modes] = { 0.28f, 0.42f, 0.63f, 1.0f, 1.5f, 2.3f };
++        static const float q[Modes] = { 2.5f, 4.0f, 5.0f, 3.0f, 6.0f, 4.0f };
++        static const float g[Modes] = { 1.5f, 1.2f, 1.0f, 0.8f, 0.5f, 0.35f };
++        for (int i = 0; i < Modes; ++i) {
++            m_modes[i].set(tuning.blockHz1 * ratio[i], q[i], fs);
++            m_modeGain[i] = g[i] * (i < 2 ? tuning.depth : 1.0f);
++        }
++        m_rattleBand.set(tuning.blockHz1 * 1.8f, 0.9f, fs);
++        m_lpCoef = 1.0f - std::exp(-2.0f * 3.14159265f * tuning.knockTone / fs);
++        static const float combMs[Combs] = { 7.3f, 11.1f, 13.7f, 17.9f };
++        static const float apMs[Allpasses] = { 5.0f, 1.7f };
++        for (int i = 0; i < Combs; ++i) {
++            delete[] m_comb[i];
++            m_combLen[i] = std::max(1, int(combMs[i] * 0.001f * fs));
++            m_comb[i] = new float[m_combLen[i]]();
++            m_combPos[i] = 0; m_combLp[i] = 0;
++        }
++        for (int i = 0; i < Allpasses; ++i) {
++            delete[] m_ap[i];
++            m_apLen[i] = std::max(1, int(apMs[i] * 0.001f * fs));
++            m_ap[i] = new float[m_apLen[i]]();
++            m_apPos[i] = 0;
++        }
          m_filtersSet = true;
-@@ -25,7 +27,8 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
+     }
+ 
      const float convAmount = settings.convolution;
      const float gain = convAmount * settings.exhaustGain + (1 - convAmount);
  
 -    const float block = m_blockBand1.process(x) + 0.6f * m_blockBand2.process(x);
-+    const float block = tuning.knockLevel
++    float block = (1.0f - tuning.body)
 +        * (m_blockBand1.process(x) + tuning.block2Level * m_blockBand2.process(x));
++    if (tuning.body > 0) block += tuning.body * bodyModel(x, fs);
++    block *= tuning.knockLevel;
  
      // Ticks: a short burst on each injection start. The control channel
      // ramps up over a few samples; the burst takes its peak.
-@@ -46,5 +49,5 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
+@@ -46,5 +158,5 @@ float EngineNoiseSound::render(float rise, float tick, const Settings &settings)
      }
      ticks += 4.0f * m_tickRing.process(ring);
  
 -    return gain * (block + ticks);
 +    return gain * (block + tuning.tickLevel * ticks);
  }
+diff --git a/src/engine_sim_application.cpp b/src/engine_sim_application.cpp
+index 04595dc..e6fe287 100644
+--- a/src/engine_sim_application.cpp
++++ b/src/engine_sim_application.cpp
+@@ -1,4 +1,5 @@
+ #include "../include/engine_sim_application.h"
++#include "../include/engine_noise_sound.h"
+ 
+ #include "../include/piston_object.h"
+ #include "../include/connecting_rod_object.h"
+@@ -1140,7 +1141,10 @@ void EngineSimApplication::chooseEngineScript() {
+ }
+ 
+ bool EngineSimApplication::loadEngineFile(const std::string &path) {
+-    const std::string call = engineScriptCall(readTextFile(path));
++    const std::string text = readTextFile(path);
++    const std::string call = engineScriptCall(text);
++    // Our knock tuning travels in the engine script (a "// knock-tuning:" line)
++    EngineNoiseSound::tuneFromScript(text);
+     if (call.empty()) {
+         m_infoCluster->setLogMessage("No engine found in " + path);
+         return false;
 diff --git a/src/game_audio/export_main.cpp b/src/game_audio/export_main.cpp
-index 8b22781..4c16018 100644
+index 8b22781..4bd8f16 100644
 --- a/src/game_audio/export_main.cpp
 +++ b/src/game_audio/export_main.cpp
-@@ -1,3 +1,4 @@
+@@ -1,3 +1,6 @@
++#include <fstream>
++#include <sstream>
 +#include "../../include/engine_noise_sound.h"
  // engine-sim-export: renders a game-ready engine sound set (seamless RPM
  // loops, transients and sweeps) from an engine-sim script, without opening
  // the interactive application. See docs/game-audio-export.md.
-@@ -30,6 +31,13 @@ Input
+@@ -30,6 +33,19 @@ Input
    --starter-rpm <rpm>      Starter cranking speed (default: the engine's own;
                             real starters crank at about 200-300 rpm)
    --crank-throttle <0-1>   Throttle held while cranking (default: 0)
@@ -102,12 +287,18 @@ index 8b22781..4c16018 100644
 +  --knock-q <q>            Sharpness of that ring (default 1.2; lower = duller)
 +  --knock-level <x>        Knock loudness (default 1)
 +  --tick-level <x>         Injector tick loudness (default 1)
++  --knock-body <0..1>      Our body model for the knock: deep block modes, rattle, echo (default 0 = stock)
++  --knock-rattle <x>       Noise rattle under each knock (default 0.5)
++  --knock-echo <0..1>      Diffuse echo inside the block (default 0.35)
++  --knock-jitter <0..1>    Firing-to-firing level change (default 0.35)
++  --knock-tone <Hz>        Lowpass on the knock (default 3500)
++  --knock-depth <x>        Weight of the two deepest block modes (default 1)
 +  --crank-seconds <s>      Startup clip: turn on the starter with no fuel
 +                           for this long before letting it fire (default: 0)
    --listener <position>    beside (default), behind, front or inside: the
                             exhaust is at the back, the turbo and engine noise
                             at the front; inside hears them through the body
-@@ -42,7 +50,9 @@ Output
+@@ -42,7 +58,9 @@ Output
                               idle, onload, offload, limiter, startup,
                               shutdown, revs, sweeps; and pulls (a full
                               throttle run through gears 1 to 4, only
@@ -118,18 +309,48 @@ index 8b22781..4c16018 100644
  
  RPM loops
    --rpm-min <rpm>          Lowest loop RPM (default: engine dyno minimum)
-@@ -181,6 +191,11 @@ Misc
+@@ -131,6 +149,10 @@ Misc
+ 
+     enum class ParseResult { Ok, Help, Error };
+ 
++    // Set when any knock option is given; otherwise the script's own
++    // "// knock-tuning:" line (if any) sets the knock
++    bool knockFlags = false;
++
+     ParseResult parseArguments(
+         int argc,
+         char **argv,
+@@ -181,6 +203,17 @@ Misc
              else if (arg == "--sim-frequency") ok = number(&o->session.simulationFrequency);
              else if (arg == "--starter-rpm") ok = number(&o->session.starterRpm);
              else if (arg == "--crank-throttle") ok = number(&o->session.crankThrottle);
 +            else if (arg == "--crank-seconds") ok = number(&o->crankSeconds);
-+            else if (arg == "--knock-hz") { double v; ok = number(&v); EngineNoiseSound::tuning.blockHz1 = float(v); EngineNoiseSound::tuning.blockHz2 = float(v * 2.2); }
-+            else if (arg == "--knock-q") { double v; ok = number(&v); EngineNoiseSound::tuning.blockQ1 = float(v); EngineNoiseSound::tuning.blockQ2 = float(v * 1.6); }
-+            else if (arg == "--knock-level") { double v; ok = number(&v); EngineNoiseSound::tuning.knockLevel = float(v); }
-+            else if (arg == "--tick-level") { double v; ok = number(&v); EngineNoiseSound::tuning.tickLevel = float(v); }
++            else if (arg == "--knock-hz") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.blockHz1 = float(v); EngineNoiseSound::tuning.blockHz2 = float(v * 2.2); }
++            else if (arg == "--knock-q") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.blockQ1 = float(v); EngineNoiseSound::tuning.blockQ2 = float(v * 1.6); }
++            else if (arg == "--knock-level") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.knockLevel = float(v); }
++            else if (arg == "--knock-body") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.body = float(v); }
++            else if (arg == "--knock-rattle") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.rattle = float(v); }
++            else if (arg == "--knock-echo") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.bodyEcho = float(v); }
++            else if (arg == "--knock-jitter") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.jitter = float(v); }
++            else if (arg == "--knock-depth") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.depth = float(v); }
++            else if (arg == "--knock-tone") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.knockTone = float(v); }
++            else if (arg == "--tick-level") { double v; ok = number(&v); knockFlags = true; EngineNoiseSound::tuning.tickLevel = float(v); }
              else if (arg == "--listener") {
                  if (value == "beside") o->session.listenerPosition = 0;
                  else if (value == "behind") o->session.listenerPosition = 1;
+@@ -321,6 +354,12 @@ int main(int argc, char **argv) {
+     }
+     options.session.scriptPath =
+         fs::absolute(options.session.scriptPath, ec).lexically_normal().generic_string();
++    if (!knockFlags) {
++        std::ifstream in(options.session.scriptPath, std::ios::binary);
++        std::stringstream text; text << in.rdbuf();
++        const EngineNoiseSound::Tuning given = EngineNoiseSound::tuning;
++        if (!EngineNoiseSound::tuneFromScript(text.str())) EngineNoiseSound::tuning = given;
++    }
+ 
+     if (!esDir.empty()) {
+         if (!fs::exists(fs::path(esDir) / "engine_sim.mr", ec)) {
 diff --git a/src/game_audio/exporter.cpp b/src/game_audio/exporter.cpp
 index 3921bd7..9f4d6eb 100644
 --- a/src/game_audio/exporter.cpp
