@@ -38,9 +38,12 @@ jobs:
           fi
 
       - name: Install tools
+        timeout-minutes: 15
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsdl2-dev libsdl2-image-dev flex bison ffmpeg
+          sudo -E apt-get install -y --no-install-recommends libsdl2-dev libsdl2-image-dev flex bison ffmpeg
           pip install numpy
 
       - name: Build the exporter with our patch

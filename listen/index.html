@@ -477,10 +477,14 @@ function fxUi() {
   br.addEventListener('pointerup', up); br.addEventListener('pointercancel', up); br.addEventListener('pointerleave', up);
   $('bump').onclick = async () => { await audio(); fxShot('bang', 1); setTimeout(() => fxShot('creak', 0.7), 180 + Math.random() * 200); if (Math.random() < 0.6) setTimeout(() => fxShot('rattle', 0.6), 90); };
   $('fxReset').onclick = () => { for (const f of ALLFX) fxVal[f.id] = f.def ?? 0; fxSync(); fxSave(); applyTone(); };
-  $('mixDl').onclick = () => {
+  $('mixDl').onclick = async () => {
+    const filename = `${eng.id}-effects.json`;
+    // In the published bench the viewer hands out files; on a local server a plain link works
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if (dl) { try { await dl.save({ filename, data: $('mixJson').value }); } catch (e) {} return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([$('mixJson').value], { type: 'application/json' }));
-    a.download = `${eng.id}-effects.json`; a.click();
+    a.download = filename; a.click();
   };
 }
 
