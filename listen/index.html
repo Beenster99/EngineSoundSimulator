@@ -209,9 +209,24 @@ $('cliplist').onclick = async ev => {
   s.onended = () => { if (preview && preview.src === s) { b.classList.remove('on'); b.textContent = '▶'; preview = null; } };
 };
 
+// iPad and iPhone: Web Audio counts as "ambient" sound, which the silent switch
+// and the mute setting cut, and the sound must be unlocked inside a tap.
+// So ask for "playback" sound and unlock on the very first touch.
+function makeCtx() {
+  if (ctx) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, 22050); s.connect(ctx.destination); s.start(0);
+  if (ctx.state !== 'running') ctx.resume();
+}
+function unlockAudio() {
+  if (!ctx) makeCtx(); else if (ctx.state !== 'running') ctx.resume();
+}
+['touchend', 'pointerdown', 'mousedown', 'keydown'].forEach(t => document.addEventListener(t, unlockAudio, { capture: true, passive: true }));
+
 async function audio() {
-  if (!ctx) {
-    ctx = new AudioContext(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+  if (!master) {
+    makeCtx(); master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
     analyser = ctx.createAnalyser(); analyser.fftSize = 16384; analyser.smoothingTimeConstant = 0.6; master.connect(analyser);
     buildFxGraph();
   }
@@ -295,7 +310,7 @@ function stopVoices(fade) {
   fxSilence();
 }
 function stopAll() {
-  if (ctx) { stopVoices(0.05); if (oneshot) try { oneshot.stop(); } catch (e) {} if (preview) try { preview.src.stop(); } catch (e) {} }
+  if (master) { stopVoices(0.05); if (oneshot) try { oneshot.stop(); } catch (e) {} if (preview) try { preview.src.stop(); } catch (e) {} }
   running = false; phase = 'off'; autoT = 0; preview = null;
   $('start').disabled = false; $('stop').disabled = true; $('pedal').disabled = true; $('auto').disabled = true;
 }
@@ -503,7 +518,7 @@ function fxForEngine() {
   try { saved = JSON.parse(localStorage.getItem('esb-fx-' + eng.id) || '{}'); } catch (e) {}
   fxVal = {}; for (const f of ALLFX) fxVal[f.id] = saved.fx?.[f.id] ?? (f.def ?? 0);
   gearIdx = Math.min(d.gears.length, saved.gear ?? 0); $('gear').value = gearIdx;
-  fxSync(); if (ctx) applyTone();
+  fxSync(); if (master) applyTone();
 }
 function fxSync() { for (const f of ALLFX) { const el = $('fx_' + f.id); if (el) el.value = fxVal[f.id]; } fxShow(); }
 function fxShow() {
@@ -512,7 +527,7 @@ function fxShow() {
 }
 function fxSave() { try { localStorage.setItem('esb-fx-' + eng.id, JSON.stringify({ gear: gearIdx, fx: fxVal })); } catch (e) {} }
 function applyTone() {
-  if (!ctx || !eqLow) return; const t = ctx.currentTime;
+  if (!master || !eqLow) return; const t = ctx.currentTime;
   eqLow.gain.setTargetAtTime(fxVal.low || 0, t, 0.05); eqMid.gain.setTargetAtTime(fxVal.mid || 0, t, 0.05);
   eqHigh.gain.setTargetAtTime(fxVal.high || 0, t, 0.05); noteEq.gain.setTargetAtTime(fxVal.note || 0, t, 0.05);
 }
@@ -527,7 +542,7 @@ async function fxLoop(name) {
   const g = ctx.createGain(); g.gain.value = 0; s.connect(g).connect(fxBus); s.start(0, a + Math.random() * m.seconds * 0.9);
   return (fxLoops[name] = { s, g });
 }
-function fxSilence() { if (!ctx) return; for (const l of Object.values(fxLoops)) if (l.g) l.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); }
+function fxSilence() { if (!master) return; for (const l of Object.values(fxLoops)) if (l.g) l.g.gain.setTargetAtTime(0, ctx.currentTime, 0.08); }
 
 async function fxShot(kind, strength) {
   if (kind === 'bang') return bumpHit(strength);
@@ -577,7 +592,7 @@ async function bumpHit(strength) {
 
 // Called every frame while the engine runs (r = 0 when not running)
 function fxUpdate(r, load, dt) {
-  if (!FX || !ctx || !eng) return;
+  if (!FX || !master || !eng) return;
   const idle = eng.idleRpm, top = eng.maxRpm, t = ctx.currentTime;
   const rn = r > 0 ? Math.max(0, Math.min(1, (r - idle) / (top - idle))) : 0;
   const d = fxDrive();
