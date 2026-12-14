@@ -8,11 +8,17 @@ name: Release
 #   3. publish: a GitHub release with both zips and that version's notes
 #      from CHANGELOG.md
 # Run it by hand (Actions > Release > Run workflow) to build the zips
-# without publishing.
+# without publishing, or tick "publish" to also make the release: the
+# v<VERSION> tag is then created on the commit that was built.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish a release tagged v<VERSION>"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -152,7 +158,7 @@ jobs:
           compression-level: 0
 
   publish:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.publish
     needs: [render, windows]
     runs-on: ubuntu-latest
     steps:
@@ -172,4 +178,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${{ needs.render.outputs.version }}
-          gh release create "v$v" assets/*.zip --title "Engine Sound Simulator $v" --notes-file notes.md
+          gh release create "v$v" assets/*.zip --target "$GITHUB_SHA" --title "Engine Sound Simulator $v" --notes-file notes.md
