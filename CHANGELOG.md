@@ -3,6 +3,19 @@
 Each release's sound changes. The version is in `VERSION`; pushing the tag
 `v<version>` builds and publishes the release (`.github/workflows/release.yml`).
 
+## 0.1.1
+
+Starts only; every rev sound is the same as 0.1.0.
+
+- Starter motor matched to real recorded starts: a rough, low grinding whirr
+  that rises and falls with each compression, instead of clean bright tones.
+  A weak battery is slower, darker and labours harder; a nearly flat one
+  almost stops between compressions.
+- Even level from crank to idle: cranking sits just under the idle level,
+  the catch flare is held to a small lift, and every startup settles at the
+  idle loop's level (it used to drop away after the catch).
+- A stumble that dies back to cranking no longer counts as the catch.
+
 ## 0.1.0
 
 First release: all 11 Dead Iron engines (Scout petrol and diesel, Wayfarer,

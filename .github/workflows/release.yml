@@ -61,6 +61,7 @@ jobs:
         run: |
           node tools/make_engines.mjs
           python3 tools/render.py
+          python3 tools/restart.py
           python3 tools/page.py
 
       - name: Game sound pack
