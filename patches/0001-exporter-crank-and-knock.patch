@@ -72,7 +72,7 @@ index 647bc36..b2e500e 100644
  
  #endif /* ATG_ENGINE_SIM_ENGINE_NOISE_SOUND_H */
 diff --git a/include/game_audio/engine_session.h b/include/game_audio/engine_session.h
-index 92c820a..08f0764 100644
+index 92c820a..dee7ad6 100644
 --- a/include/game_audio/engine_session.h
 +++ b/include/game_audio/engine_session.h
 @@ -29,6 +29,7 @@ namespace game_audio {
@@ -83,26 +83,6 @@ index 92c820a..08f0764 100644
  
          // Throttle (0-1) held while cranking, like an ECU opening the idle
          // valve for a start; some scripts only start at high cranking speed
-@@ -91,6 +92,10 @@ namespace game_audio {
-         void setIgnition(bool enabled);
-         void setStarter(bool enabled);
- 
-+        // The starter's cranking speed (rpm, 0 = the script's) and torque
-+        // (fraction of the script's), as a weaker or stronger battery gives
-+        void setStarterMotor(double rpm, double torqueScale);
-+
-         // Dynamometer holding the crankshaft at `rpm` (absorbing torque when
-         // the engine is on throttle, motoring it when the throttle is closed).
-         void setDynoHold(double rpm);
-@@ -150,6 +155,8 @@ namespace game_audio {
-         double m_throttle = 0.0;
-         double m_targetThrottle = 0.0;
-         double m_crankThrottle = 0.0;
-+        double m_starterBaseTorque = 0.0;
-+        double m_starterBaseSpeed = 0.0;
- 
-         std::vector<float> m_scratch;
-     };
 diff --git a/include/game_audio/exporter.h b/include/game_audio/exporter.h
 index 912b059..c8946ab 100644
 --- a/include/game_audio/exporter.h
@@ -300,37 +280,17 @@ index 04595dc..e6fe287 100644
          m_infoCluster->setLogMessage("No engine found in " + path);
          return false;
 diff --git a/src/game_audio/engine_session.cpp b/src/game_audio/engine_session.cpp
-index 09595c1..528ee64 100644
+index 09595c1..92ab4ec 100644
 --- a/src/game_audio/engine_session.cpp
 +++ b/src/game_audio/engine_session.cpp
-@@ -129,6 +129,9 @@ std::unique_ptr<game_audio::EngineSession> game_audio::EngineSession::create(
+@@ -129,6 +129,7 @@ std::unique_ptr<game_audio::EngineSession> game_audio::EngineSession::create(
      assert(session->m_transmission->getGear() == -1);
      session->m_transmission->setClutchPressure(1.0);
  
-+    session->m_starterBaseTorque = simulator->m_starterMotor.m_maxTorque;
-+    session->m_starterBaseSpeed = simulator->m_starterMotor.m_rotationSpeed;
 +    simulator->m_starterMotor.m_maxTorque *= config.starterTorqueScale;
      if (config.starterRpm > 0) {
          // Keep the script's direction: a counter-clockwise engine's starter
          // turns the other way
-@@ -168,6 +171,17 @@ void game_audio::EngineSession::setStarter(bool enabled) {
-     m_simulator->m_starterMotor.m_enabled = enabled;
- }
- 
-+void game_audio::EngineSession::setStarterMotor(double rpm, double torqueScale) {
-+    m_simulator->m_starterMotor.m_maxTorque = m_starterBaseTorque * torqueScale;
-+    if (rpm > 0) {
-+        const double direction = (m_starterBaseSpeed > 0) ? 1.0 : -1.0;
-+        m_simulator->m_starterMotor.m_rotationSpeed = direction * units::rpm(rpm);
-+    }
-+    else {
-+        m_simulator->m_starterMotor.m_rotationSpeed = m_starterBaseSpeed;
-+    }
-+}
-+
- void game_audio::EngineSession::setDynoHold(double rpm) {
-     m_simulator->m_dyno.m_enabled = true;
-     m_simulator->m_dyno.m_hold = true;
 diff --git a/src/game_audio/export_main.cpp b/src/game_audio/export_main.cpp
 index 8b22781..f585c84 100644
 --- a/src/game_audio/export_main.cpp

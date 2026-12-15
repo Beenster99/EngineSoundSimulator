@@ -36,10 +36,6 @@ The listening page (`listen/`) starts each engine, revs it on a pedal or
 holds it at any rpm and load, crossfading the loops the way a game would, and
 plays every clip.
 
-The bench also runs Engine Simulator itself in the browser (WebAssembly,
-`web/`): design any engine at the top of the page, or start from a Dead Iron
-truck or a ready-made engine, and hear it start, idle and rev live.
-
 ## Where the engines come from
 
 - `game/dead-iron-engines.json` is copied from a Dead Iron UE checkout
@@ -79,11 +75,7 @@ python tools/sync_game.py --game ../Dead-Iron-UE
 node tools/make_engines.mjs
 python tools/tune_idle.py                   # petrol idles
 python tools/render.py                      # all engines, about 2 minutes each on 4 cores
-python tools/page.py                        # listen/build/ (recorded clips)
-node tools/make_engines.mjs --values-out web/dead-iron-engines.json
-node tools/web_presets.mjs                  # web/presets.json, web/builder/
-ES=engine-sim NATIVE=engine-sim/build OBJ=/tmp/wasm-obj web/wasm/build.sh   # needs emsdk; web/engine/
-python tools/web_build.py                   # the live designer into listen/build/
+python tools/page.py                        # listen/build/
 python -m http.server -d listen/build 8000  # then open http://localhost:8000
 ```
 

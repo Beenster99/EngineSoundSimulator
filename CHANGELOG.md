@@ -3,27 +3,6 @@
 Each release's sound changes. The version is in `VERSION`; pushing the tag
 `v<version>` builds and publishes the release (`.github/workflows/release.yml`).
 
-## Unreleased (0.2.0)
-
-The bench is now a general engine designer that runs Engine Simulator live
-in the web page (built to WebAssembly from `web/wasm`), no PC needed.
-
-- Design any engine at the top: capacity, layout and cylinders, petrol or
-  diesel, valves, bore/stroke, cams, compression, idle and redline, flywheel,
-  exhaust pipes, manifold, pipe size and character, starter speed, and for
-  diesels injection, clatter and knock. Every builder setting is under
-  "Every setting". Save your own engines in the browser.
-- Start from a Dead Iron truck (drop-down) or 26 ready-made engines,
-  including a 6.0 V8, a 7.4 big-block, an old 4.2 straight six, a 6.2 diesel
-  V8, a 12 L lorry diesel and a 27 L tank V12.
-- Turn the key with a good, weak, nearly flat or dead battery; rev by pedal
-  or hold an rpm and load; choose where you listen.
-- Petrol engines hold their idle with an idle-air valve in the page.
-- Ten-band graphic equaliser over a live spectrum, tachometer, firing-order
-  wheel, level meter, spectrogram and oscilloscope.
-- Effects, the recorded Dead Iron clips and the engine file moved to tabs at
-  the bottom. The Thane left the game, so it left the bench.
-
 ## 0.1.0
 
 First release: all 11 Dead Iron engines (Scout petrol and diesel, Wayfarer,
