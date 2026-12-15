@@ -21,9 +21,9 @@ import numpy as np
 SR = 44100
 BATTERY = {
     # sim starter speed and torque (fractions of the engine's own), and sound
-    "good": {"rpm": 1.0, "torque": 1.0, "level": 1.4, "bright": 6500, "strain": 0.6},
-    "weak": {"rpm": 0.74, "torque": 0.8, "level": 1.15, "bright": 4200, "strain": 1.0},
-    "flat": {"rpm": 0.56, "torque": 0.7, "level": 0.95, "bright": 2800, "strain": 1.4},
+    "good": {"rpm": 1.0, "torque": 1.0, "level": 2.0, "bright": 2600, "strain": 0.8},
+    "weak": {"rpm": 0.74, "torque": 0.8, "level": 1.8, "bright": 2000, "strain": 1.2},
+    "flat": {"rpm": 0.56, "torque": 0.7, "level": 1.6, "bright": 1500, "strain": 1.6},
 }
 
 
@@ -46,9 +46,37 @@ def _sample(path):
     return np.frombuffer(raw, dtype=np.float32).astype(np.float64)
 
 
+def _pulses(phase, count, amp, jitter, rng, n):
+    """An impulse each time phase passes a multiple of 2 pi / count (teeth,
+    commutator bars), with random strength and a little timing jitter."""
+    k = np.floor(phase * count / (2 * np.pi))
+    idx = np.nonzero(np.diff(k) > 0)[0] + 1
+    if jitter:
+        idx = np.clip(idx + rng.integers(-jitter, jitter + 1, len(idx)), 0, n - 1)
+    out = np.zeros(n)
+    np.add.at(out, idx, amp * (0.45 + 0.55 * rng.random(len(idx))))
+    return out
+
+
+def _ring(x, hz, decay_s):
+    """Each impulse rings a damped resonance (a struck tooth or bar)."""
+    m = int(decay_s * 6 * SR)
+    t = np.arange(m) / SR
+    h = np.exp(-t / decay_s) * np.sin(2 * np.pi * hz * t)
+    return np.convolve(x, h)[: len(x)]
+
+
 def motor(rpm, engaged, eng, battery, seed=1, periodic=False):
     """Starter sound for a crank-speed track (rpm per sample) while engaged
-    (0..1 per sample: 1 = pinion in and motor driving)."""
+    (0..1 per sample: 1 = pinion in and motor driving).
+
+    Matched to the person's own recordings of real starts (15 Dec): a real
+    starter is a gritty, low-mid whirr-grind (most energy 60-1200 Hz, 10-20 dB
+    less above 1.2 kHz), not a set of clean tones, and it swings about 10-15 dB
+    with every compression as the motor labours and frees. So: the ring gear
+    teeth and commutator bars as rough impulse trains whose rate follows the
+    crank, each ringing a short resonance, plus band noise, all darker and
+    louder on each compression."""
     b = BATTERY[battery]
     rng = np.random.default_rng(seed)
     n = len(rpm)
@@ -56,12 +84,10 @@ def motor(rpm, engaged, eng, battery, seed=1, periodic=False):
     teeth = round(95 + 2.5 * litres)            # ring gear: bigger engine, bigger flywheel
     ratio = 11.0 if litres < 6 else 12.0        # pinion reduction
     segments = 24 if litres < 6 else 28         # commutator bars
+    size = min(1.0, max(0.0, (litres - 1.5) / 13))   # 0 small car .. 1 big truck: deeper body
     rps = np.maximum(rpm, 0) / 60.0
     crank_phase = 2 * np.pi * np.cumsum(rps) / SR
-    mesh = sum(a * np.sin(k * teeth * crank_phase + p) for k, a, p in ((1, 1.0, 0), (2, 0.45, 1.1), (3, 0.22, 2.3)))
     motor_phase = ratio * crank_phase
-    comm = np.sin(segments * motor_phase) + 0.35 * np.sin(2 * segments * motor_phase + 0.7)
-    thrum = np.sin(motor_phase) + 0.5 * np.sin(2 * motor_phase + 0.4)
 
     # Load: the crank slowing on compression makes the motor strain
     mean = max(1.0, float(np.mean(rpm[engaged > 0.5])) if np.any(engaged > 0.5) else float(np.mean(rpm)))
@@ -70,18 +96,32 @@ def motor(rpm, engaged, eng, battery, seed=1, periodic=False):
     decel = -np.gradient(sm) * SR / mean           # per second, relative
     load = np.clip(decel / 6.0, 0, 1.5)
     slow = np.clip(1 - rpm / mean, 0, 1)            # near-stall = deep strain
-    strain = b["strain"] * (0.5 * load + slow)
+    strain = np.clip(b["strain"] * (0.5 * load + slow), 0, 2)
 
-    noise = rng.standard_normal(n)
-    brush = _shape(noise, 1800, 7000, periodic) * (1 + 0.6 * np.sin(segments * motor_phase))
-    grit = _shape(rng.standard_normal(n), 300, 2500, periodic) * (0.5 + 0.5 * np.sin(teeth * crank_phase) ** 2)
+    # Pinion on the ring gear: a rough tooth-by-tooth grind
+    # (noise gated tooth by tooth, so it is rough rather than a clean tone)
+    teeth_imp = _pulses(crank_phase, teeth, 1.0, 6, rng, n)
+    gate = np.convolve(teeth_imp, np.hanning(int(0.0016 * SR) | 1), "same")
+    grind_noise = _shape(rng.standard_normal(n), 250, 2600 - 600 * size, periodic)
+    grind = grind_noise * (0.25 + gate) + 0.25 * _ring(teeth_imp, 900 - 300 * size, 0.0008)
+    # Brushes on the commutator: a finer buzz at motor speed x bars
+    bars = _pulses(motor_phase, segments, 1.0, 3, rng, n)
+    buzz = _ring(bars, 1500, 0.0005)
+    # Armature and housing: a low body that rises and falls with the motor
+    body = np.sin(motor_phase) * 0.6 + _shape(rng.standard_normal(n), 60, 220 - 60 * size, periodic) * 2.5
+    whirr = _shape(rng.standard_normal(n), 150, 1400, periodic)
 
-    y = (0.55 * mesh * (0.7 + 0.5 * strain)
-         + 0.22 * comm * (0.8 - 0.2 * np.minimum(strain, 1))
-         + 0.35 * thrum * (0.6 + 0.6 * strain)
-         + 0.20 * brush * (0.6 + 0.8 * strain)
-         + 0.30 * grit * (0.5 + strain))
-    y = _shape(y, 25, b["bright"], periodic)
+    for v in (grind, buzz, body, whirr):
+        v /= np.sqrt(np.mean(v ** 2)) + 1e-12
+    free = 1 - np.minimum(strain, 1)
+    y = (0.60 * grind * (0.55 + 0.45 * free + 0.35 * strain)
+         + 0.25 * buzz * (0.5 + 0.5 * free)
+         + 0.55 * body * (0.6 + 0.7 * strain)
+         + 0.45 * whirr * (0.5 + 0.6 * strain))
+    # Each compression: louder and rougher as the motor labours (about 12 dB
+    # swing at a good battery, more when weak)
+    y *= 0.35 + 0.65 * np.minimum(1.0, 0.25 + strain)
+    y = _shape(y, 45, b["bright"], periodic)
     return y * engaged
 
 

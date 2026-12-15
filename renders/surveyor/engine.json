@@ -195,7 +195,7 @@
    "rpm": 233.0,
    "rpmMin": 159.1,
    "rpmMax": 312.0,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -65.33,
    "seconds": 4.121,
    "loop": {
@@ -213,7 +213,7 @@
    "rpm": 51.4,
    "rpmMin": 0.0,
    "rpmMax": 169.0,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -43.9,
    "seconds": 5.31,
    "loop": {
@@ -231,7 +231,7 @@
    "rpm": 169.8,
    "rpmMin": 70.8,
    "rpmMax": 277.6,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -36.66,
    "seconds": 4.224,
    "loop": {
@@ -247,7 +247,7 @@
    "kind": "oneshot",
    "layer": "dead_battery",
    "rpm": 0,
-   "levelDb": -13.0,
+   "levelDb": -17.0,
    "seconds": 3.2,
    "battery": "dead",
    "file": "mp3/dead_battery.mp3"
@@ -259,7 +259,7 @@
    "rpm": 499.1,
    "rpmMin": 0.0,
    "rpmMax": 1249.1,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -33.1,
    "seconds": 4.826,
    "telemetry": "telemetry/startup.csv",
@@ -278,14 +278,14 @@
    "rpm": 328.9,
    "rpmMin": 0.0,
    "rpmMax": 1595.1,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": 0,
    "seconds": 8.034,
    "telemetry": "telemetry/startup_flat.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 2.142
+    "catch": 4.838
    },
    "battery": "flat",
    "file": "mp3/startup_flat.mp3"
@@ -297,14 +297,14 @@
    "rpm": 481.9,
    "rpmMin": 0.0,
    "rpmMax": 1301.1,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": 0,
    "seconds": 4.87,
    "telemetry": "telemetry/startup_weak.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 1.682
+    "catch": 1.73
    },
    "battery": "weak",
    "file": "mp3/startup_weak.mp3"
@@ -314,7 +314,7 @@
    "kind": "oneshot",
    "layer": "catch",
    "rpm": 499.1,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "seconds": 3.376,
    "cutFrom": "startup",
    "cutAt": 1.45,

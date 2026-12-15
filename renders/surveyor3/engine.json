@@ -195,7 +195,7 @@
    "rpm": 247.5,
    "rpmMin": 122.1,
    "rpmMax": 359.3,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -55.91,
    "seconds": 3.869,
    "loop": {
@@ -213,7 +213,7 @@
    "rpm": 42.1,
    "rpmMin": 0.0,
    "rpmMax": 179.6,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -38.02,
    "seconds": 3.393,
    "loop": {
@@ -231,7 +231,7 @@
    "rpm": 52.7,
    "rpmMin": 0.0,
    "rpmMax": 197.2,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -36.89,
    "seconds": 5.459,
    "loop": {
@@ -247,7 +247,7 @@
    "kind": "oneshot",
    "layer": "dead_battery",
    "rpm": 0,
-   "levelDb": -13.0,
+   "levelDb": -17.0,
    "seconds": 3.2,
    "battery": "dead",
    "file": "mp3/dead_battery.mp3"
@@ -259,14 +259,14 @@
    "rpm": 511.6,
    "rpmMin": 0.0,
    "rpmMax": 1331.8,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -30.29,
    "seconds": 4.778,
    "telemetry": "telemetry/startup.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 1.586
+    "catch": 3.994
    },
    "battery": "good",
    "file": "mp3/startup.mp3"
@@ -278,14 +278,14 @@
    "rpm": 313.8,
    "rpmMin": 0.0,
    "rpmMax": 1835.4,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": 0,
    "seconds": 9.462,
    "telemetry": "telemetry/startup_flat.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 2.006
+    "catch": 6.25
    },
    "battery": "flat",
    "file": "mp3/startup_flat.mp3"
@@ -297,14 +297,14 @@
    "rpm": 347.3,
    "rpmMin": 0.0,
    "rpmMax": 1889.9,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": 0,
    "seconds": 8.746,
    "telemetry": "telemetry/startup_weak.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 2.502
+    "catch": 5.526
    },
    "battery": "weak",
    "file": "mp3/startup_weak.mp3"
@@ -314,7 +314,7 @@
    "kind": "oneshot",
    "layer": "catch",
    "rpm": 511.6,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "seconds": 3.328,
    "cutFrom": "startup",
    "cutAt": 1.45,

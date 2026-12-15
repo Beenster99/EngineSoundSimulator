@@ -195,7 +195,7 @@
    "rpm": 172.7,
    "rpmMin": 170,
    "rpmMax": 184.4,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -83.21,
    "seconds": 4.168,
    "loop": {
@@ -213,7 +213,7 @@
    "rpm": 95.7,
    "rpmMin": 95,
    "rpmMax": 103.2,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -43.98,
    "seconds": 3.76,
    "loop": {
@@ -231,7 +231,7 @@
    "rpm": 128.0,
    "rpmMin": 126,
    "rpmMax": 139.1,
-   "levelDb": -15.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -35.81,
    "seconds": 3.75,
    "loop": {
@@ -247,7 +247,7 @@
    "kind": "oneshot",
    "layer": "dead_battery",
    "rpm": 0,
-   "levelDb": -13.0,
+   "levelDb": -17.0,
    "seconds": 3.2,
    "battery": "dead",
    "file": "mp3/dead_battery.mp3"
@@ -259,14 +259,14 @@
    "rpm": 383.6,
    "rpmMin": 0.0,
    "rpmMax": 788.7,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": -54.16,
    "seconds": 5.946,
    "telemetry": "telemetry/startup.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 2.694
+    "catch": 3.134
    },
    "battery": "good",
    "file": "mp3/startup.mp3"
@@ -278,14 +278,14 @@
    "rpm": 278.9,
    "rpmMin": 0.0,
    "rpmMax": 828.8,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": 0,
    "seconds": 8.758,
    "telemetry": "telemetry/startup_flat.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 2.226
+    "catch": 6.486
    },
    "battery": "flat",
    "file": "mp3/startup_flat.mp3"
@@ -297,14 +297,14 @@
    "rpm": 328.5,
    "rpmMin": 0.0,
    "rpmMax": 781.6,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "naturalLevelDb": 0,
    "seconds": 6.954,
    "telemetry": "telemetry/startup_weak.csv",
    "events": {
     "crankStart": 0.15,
     "fuelOn": 1.55,
-    "catch": 2.59
+    "catch": 4.246
    },
    "battery": "weak",
    "file": "mp3/startup_weak.mp3"
@@ -314,7 +314,7 @@
    "kind": "oneshot",
    "layer": "catch",
    "rpm": 383.6,
-   "levelDb": -9.0,
+   "levelDb": -13.0,
    "seconds": 4.496,
    "cutFrom": "startup",
    "cutAt": 1.45,
