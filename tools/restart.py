@@ -139,6 +139,8 @@ def redo(eng, sim_hz):
             start = max(0.0, st["events"]["fuelOn"] - 0.1)
             render.cut(dest / "wav/startup.wav", dest / "wav/catch.wav", start)
             clips["catch"]["levelDb"] = render.IDLE_DB
+            clips["catch"]["cutAt"] = round(start, 3)
+            clips["catch"]["events"] = {"catch": round(st["events"]["catch"] - start, 3) if st["events"]["catch"] else None}
         # dead battery clicks sit a little under idle
         if "dead_battery" in clips:
             clips["dead_battery"]["levelDb"] = render.IDLE_DB - 4

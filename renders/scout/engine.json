@@ -319,7 +319,7 @@
    "cutFrom": "startup",
    "cutAt": 1.25,
    "events": {
-    "catch": 0.348
+    "catch": 0.892
    },
    "file": "mp3/catch.mp3"
   },
