@@ -3,9 +3,9 @@
 Each release's sound changes. The version is in `VERSION`; pushing the tag
 `v<version>` builds and publishes the release (`.github/workflows/release.yml`).
 
-## 0.2.0
+## Unreleased (0.2.0)
 
-The bench (Open sound bench.bat) is now a general engine designer that runs Engine Simulator live
+The bench is now a general engine designer that runs Engine Simulator live
 in the web page (built to WebAssembly from `web/wasm`), no PC needed.
 
 - Design any engine at the top: capacity, layout and cylinders, petrol or

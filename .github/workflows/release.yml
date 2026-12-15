@@ -2,8 +2,7 @@ name: Release
 
 # Push a tag v<VERSION> (VERSION file) to build a release:
 #   1. render (Linux): builds the exporter with our patch, renders every
-#      engine, builds the bench (live engine designer, prebuilt WebAssembly
-#      in web/engine) and the game sound pack
+#      engine, builds the listening bench and the game sound pack
 #   2. windows: builds Engine Simulator (app and exporter) with our patch,
 #      adds the Dead Iron engines and the bench, zips it
 #   3. publish: a GitHub release with both zips and that version's notes
@@ -63,7 +62,6 @@ jobs:
           node tools/make_engines.mjs
           python3 tools/render.py
           python3 tools/page.py
-          python3 tools/web_build.py
 
       - name: Game sound pack
         run: |

@@ -212,11 +212,10 @@ $('del').onclick = () => {
 
 // ---------- building and the live engine ----------
 const sig = () => JSON.stringify([cur.values, cur.knock, cur.stepped, $('listener').value, simHz()]);
-function makeScript(forFile) {
+function makeScript() {
   // A petrol engine's idle is held by the page's idle valve, so the throttle
-  // stop is shut here (else a fast stop holds the idle too high). The engine
-  // file keeps the stop, for Engine Simulator's own app, which has no valve.
-  const v = diesel(cur.values) || forFile ? cur.values : { ...cur.values, idleOpening: 0 };
+  // stop is set nearly shut (else a fast stop holds the idle too high)
+  const v = diesel(cur.values) ? cur.values : { ...cur.values, idleOpening: 0 };
   return PW.rework(B.generate(v), v.bore, cylOf(v), litresOf(v), { stepped: cur.stepped, knock: diesel(v) ? cur.knock : null });
 }
 // Simulation steps a second: what this device keeps up with (measured on
@@ -236,7 +235,7 @@ function build() {
   if (problems.length) { $('bstatus').className = 'status pending'; $('bstatus').textContent = 'Check: ' + problems.map(p => p.message).join(' '); return; }
   if (running) switchOff(true);
   const mr = makeScript();
-  $('mr').value = makeScript(true);
+  $('mr').value = mr;
   buildBusy = true; dirty = false;
   $('build').classList.remove('hot'); $('build').disabled = true; $('start').disabled = true;
   $('bstatus').className = 'status'; $('bstatus').textContent = 'Building the engine…';

@@ -1,9 +1,8 @@
 Engine Sound Simulator {VERSION} for Windows (64-bit)
 =====================================================
 
-An engine sound designer and synthesised sounds for every Dead Iron
-engine, made with Engine Simulator (community edition) and our own changes
-to it.
+Synthesised engine sounds for every Dead Iron engine, made with Engine
+Simulator (community edition) and our own changes to it.
 
 What is in this folder
 ----------------------
@@ -20,15 +19,10 @@ Engine Simulator\engine-sim-export.exe
       engine-sim-export.exe --script assets\engines\dead-iron\ranger.mr --out ranger-sounds
 
 Open sound bench.bat
-    Opens the bench in your browser. It is a live engine designer: start
-    from a Dead Iron truck or a ready-made engine, or design your own
-    (size, cylinders, petrol or diesel, valves, cams, exhaust and more),
-    turn the key with a good or weak battery, rev it, and shape it with the
-    graphic equaliser. "Engine file" saves the engine as a .mr file that
-    engine-sim-app.exe can load. The recorded Dead Iron clips and the
-    effect layers (gearbox and differential whine, tappets, misfires, bangs,
-    creaks, brake squeak) are in the tabs at the bottom. Close the black
-    window to stop it.
+    Opens the listening bench in your browser: start any engine, rev it,
+    hold any rpm and load, and blend the effect layers (gearbox and
+    differential whine, tappets, misfires, tone, bangs, creaks, brake
+    squeak) over it. Close the black window to stop it.
 
 EngineSoundPack-{VERSION}.zip (a separate download on the release page)
     The game-ready sound pack: every clip as WAV at its in-game level, a
