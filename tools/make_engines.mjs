@@ -20,6 +20,7 @@ const builder = require(join(root, 'engine-sim/tools/engine-builder/generator.js
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const only = opt('--only') ? new Set(opt('--only').split(',')) : null;
+const valuesOut = opt('--values-out');
 const idlePath = opt('--idle-openings') || join(root, 'engines/idle_openings.json');
 const idleOpenings = existsSync(idlePath) ? JSON.parse(readFileSync(idlePath, 'utf8')) : {};
 
@@ -84,44 +85,25 @@ function values(c) {
     return { values: out, litres, e, v };
 }
 
-// The builder gives every cylinder an almost equal 12-30 mm primary, an open
-// outlet and identical bank pipes, which loses the note the stock engines
-// have. Rework it the way the stock ZIL-130 is built: primaries stepping up in
-// whole header spacings along each bank, a muffler volume and a restricted
-// outlet, and the second bank's pipe a little shorter than the first.
+// Our exhaust and knock rework (web/pipework.js, shared with the bench)
+const pipeworkLib = require(join(root, 'web/pipework.js'));
 function pipework(text, c, e) {
-    const banks = (text.match(/cylinder_bank b\d+\(/g) || []).length || 1;
-    const perBank = e.cylinders / banks;
-    const spacing = Math.round(c.bore * 1.6);
-    let n = 0;
-    text = text.replace(/primary_length: [\d.]+ \* units\.mm/g, () => {
-        const pos = n++ % perBank;
-        return `primary_length: ${spacing * (perBank - pos)} * units.mm`;
-    });
     const litres = Math.PI / 4 * (c.bore / 10) ** 2 * (c.stroke / 10) * e.cylinders / 1000;
-    text = text.replace(/outlet_flow_rate: k_carb\(1000\.0\)/, `outlet_flow_rate: k_carb(${Math.round(250 + litres * 25)}.0)`);
-    text = text.replace(/(primary_flow_rate: k_carb\([\d.]+\)),\n(\s+)collector_cross_section_area: (.*),\n\s+velocity_decay: 1\.0/,
-        (m, pf, ind, cs) => `${pf},\n${ind}collector_cross_section_area: ${cs},\n${ind}velocity_decay: 0.8,\n${ind}volume: ${Math.round(8 + litres * 3)}.0 * units.L`);
-    text = text.replace(/(exhaust_system exhaust1\(\n\s+es_params,\n\s+length: )([\d.]+)/, (m, a, l) => a + (Number(l) * 0.96).toFixed(1));
-    // Our knock tuning travels with the script, so Engine Simulator's own app
-    // (LOAD ENGINE) and engine-sim-export without --knock-* use it too
-    if (c.knock) {
-        const keys = ['hz', 'q', 'level', 'tick', 'body', 'rattle', 'echo', 'jitter', 'tone', 'depth'];
-        const line = '// knock-tuning: ' + keys.filter(k => k in c.knock).map(k => `${k}=${c.knock[k]}`).join(' ');
-        text = text.replace(/^(\/\/ Made with[^\n]*\n)/, `$1${line}\n`);
-    }
-    return text;
+    return pipeworkLib.rework(text, c.bore, e.cylinders, litres, { knock: c.knock });
 }
 
 const outDir = join(root, 'engines/mr');
 mkdirSync(outDir, { recursive: true });
 const summary = [];
+const exported = [];
 for (const c of chars.engines) {
     if (only && !only.has(c.id)) continue;
     const { values: val, litres, e } = values(c);
     const problems = builder.validate(val);
     if (problems.length) throw new Error(`${c.id}: ${JSON.stringify(problems)}`);
     writeFileSync(join(outDir, `${c.id}.mr`), pipework(builder.generate(val), c, e));
+    exported.push({ id: c.id, label: c.label, style: c.style, values: val, knock: c.knock || null,
+        idleRpm: e.idleRpm, maxRpm: e.maxRpm, litres: Math.round(litres * 100) / 100 });
     summary.push({ id: c.id, label: c.label, style: c.style, fuel: e.fuel, cylinders: e.cylinders,
         litres: Math.round(litres * 100) / 100, idleRpm: e.idleRpm, maxRpm: e.maxRpm,
         starterRpm: val.starterSpeed, fireTime: e.starter.fireTime, gameTorquePeakNm: e.peakTorque.nm });
@@ -131,3 +113,4 @@ const sumPath = join(root, 'engines/summary.json');
 const old = existsSync(sumPath) && !only ? {} : (existsSync(sumPath) ? JSON.parse(readFileSync(sumPath, 'utf8')) : {});
 for (const s of summary) old[s.id] = s;
 writeFileSync(sumPath, JSON.stringify(old, null, 1) + '\n');
+if (valuesOut) writeFileSync(valuesOut, JSON.stringify(exported, null, 1) + '\n');
