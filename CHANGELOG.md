@@ -3,6 +3,12 @@
 Each release's sound changes. The version is in `VERSION`; pushing the tag
 `v<version>` builds and publishes the release (`.github/workflows/release.yml`).
 
+## 0.1.2
+
+- The sound bench is now its own Windows app, Engine Sound Bench.exe: the
+  same bench and sounds, in its own window instead of the web browser (it
+  replaces "Open sound bench.bat"). Sounds are the same as 0.1.1.
+
 ## 0.1.1
 
 Starts only; every rev sound is the same as 0.1.0.

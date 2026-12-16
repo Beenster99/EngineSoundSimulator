@@ -2,3 +2,5 @@ renders/*/wav/
 __pycache__/
 /listen/build/
 dist/
+release/bench-app/bin/
+release/bench-app/obj/

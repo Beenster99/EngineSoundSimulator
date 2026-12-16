@@ -129,6 +129,19 @@ jobs:
           name: bench
           path: bench
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build the bench app (Engine Sound Bench.exe)
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.render.outputs.version }}
+        run: |
+          dotnet publish release/bench-app/BenchApp.csproj -c Release -o bench-app-out "-p:AppVersion=$env:VERSION"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Get-ChildItem bench-app-out
+
       - name: Our release folder
         shell: pwsh
         env:
@@ -143,8 +156,7 @@ jobs:
           New-Item -ItemType Directory -Force $engines | Out-Null
           Copy-Item engines/mr/*.mr $engines
           Copy-Item -Recurse bench "$out/bench"
-          Copy-Item release/serve.ps1 "$out/serve.ps1"
-          Set-Content "$out/Open sound bench.bat" "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0serve.ps1`"" -Encoding ascii
+          Copy-Item "bench-app-out/Engine Sound Bench.exe" "$out/Engine Sound Bench.exe"
           (Get-Content release/README.txt -Raw).Replace("{VERSION}", $env:VERSION) | Set-Content "$out/README.txt"
           Copy-Item CHANGELOG.md "$out/CHANGELOG.md"
           # The app loads a Dead Iron engine with no errors

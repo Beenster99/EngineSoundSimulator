@@ -18,11 +18,12 @@ Engine Simulator\engine-sim-export.exe
     for example:
       engine-sim-export.exe --script assets\engines\dead-iron\ranger.mr --out ranger-sounds
 
-Open sound bench.bat
-    Opens the listening bench in your browser: start any engine, rev it,
-    hold any rpm and load, and blend the effect layers (gearbox and
-    differential whine, tappets, misfires, tone, bangs, creaks, brake
-    squeak) over it. Close the black window to stop it.
+Engine Sound Bench.exe
+    The listening bench in its own window: start any engine, rev it, hold
+    any rpm and load, pick the battery, and blend the effect layers (gearbox
+    and differential whine, tappets, misfires, tone, bangs, creaks, brake
+    squeak) over it. Keep it next to the "bench" folder. It uses Microsoft
+    Edge WebView2, which comes with Windows 10 and 11.
 
 EngineSoundPack-{VERSION}.zip (a separate download on the release page)
     The game-ready sound pack: every clip as WAV at its in-game level, a
