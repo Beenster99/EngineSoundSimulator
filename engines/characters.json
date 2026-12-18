@@ -266,6 +266,37 @@
     "reason": "The game's Gunner sim block is still a copy of the Ranger's (diesel 6); its name and the recordings say V8 petrol. Idle and top speed stay the game's."
    },
    "impulseResponse": "default_0"
+  },
+  {
+   "id": "corvano_mx",
+   "vehicle": "corvano_mx",
+   "label": "Corvano MX, 450 single",
+   "style": "modern 450 cc four-stroke motocross single, four valves, open race silencer (the builder's single_450)",
+   "layout": "single",
+   "bore": 96,
+   "stroke": 62.1,
+   "compression": 12.5,
+   "valves": "4",
+   "flywheel": 1.5,
+   "limiterTime": 0.05,
+   "intakeDuration": 238,
+   "exhaustDuration": 230,
+   "intakeLift": 10,
+   "exhaustLift": 8.5,
+   "lobeSeparation": 110,
+   "throttleFlow": 300,
+   "runnerLength": 250,
+   "plenumVolume": 1.5,
+   "primaryLength": 700,
+   "timingMax": 40,
+   "timingMaxRpm": 7000,
+   "clutchTorque": 150,
+   "dragCoefficient": 0.6,
+   "frontalArea": 0.6,
+   "rollingResistance": 80,
+   "impulseResponse": "minimal_muffling_03",
+   "collectorDiameter": 45,
+   "pipeLength": 900
   }
  ]
 }

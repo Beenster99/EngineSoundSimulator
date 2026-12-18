@@ -5,7 +5,7 @@
 
 Writes game/dead-iron-engines.json: for every vehicle with an engine, its
 cylinders, fuel, idle and governed speed, torque curve, turbo, starter,
-mass and gearing (Data/Sim/Vehicles/<kind>.json), plus the git commit it
+mass and gearing (Data/Sim/Vehicles/<kind>.json; the motorbikes from Data/Bikes/<id>/ride.json), plus the git commit it
 came from. Nothing in Dead Iron UE is changed.
 """
 import argparse, json, subprocess, pathlib
@@ -51,6 +51,23 @@ def main():
         for alt, block in (d.get("engines") or {}).items():
             v.setdefault("alternatives", {})[alt] = engine_facts(block["engine"])
         vehicles[kind] = v
+    # The motorbikes (Data/Bikes/<id>/ride.json, Docs/Bikes.md): Torque Shed's ride spec, its engine put the same way.
+    for f in sorted((root / "Data/Bikes").glob("*/ride.json")):
+        d = json.loads(f.read_text())
+        e = d["engine"]
+        curve = [[0, 0]] + [[r, n] for r, n in zip(e["rpm"], e["nm"])]
+        start = d.get("starter", {"torque": 9, "freeRpm": 1100, "fireRpm": 500, "fireTime": 0.25})
+        vehicles[f.parent.name] = {
+            "name": d.get("name"),
+            "bike": True,
+            "mass": d.get("bikeMass", 0) + d.get("riderMass", 0),
+            "wheelRadius": d.get("rearRadius"),
+            # (Overall: primary x gear; the final drive, the sprockets, as the axle.)
+            "gears": [round(g * e.get("primary", 1.0), 3) for g in e["gears"]],
+            "axle": e.get("finalDrive"),
+            "engine": engine_facts({"fuel": "petrol", "cylinders": e.get("cylinders", 1), "idleRpm": e["idleRpm"],
+                                    "maxRpm": e["redline"], "torqueCurve": curve, "starter": start}),
+        }
     out = {"_about": "Engine facts copied from Dead Iron UE (Data/Sim/Vehicles) by tools/sync_game.py. Do not edit by hand.",
            "commit": commit, "vehicles": vehicles}
     pathlib.Path(a.out).write_text(json.dumps(out, indent=1) + "\n")

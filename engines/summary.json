@@ -141,5 +141,18 @@
   "starterRpm": 170,
   "fireTime": 0.7,
   "gameTorquePeakNm": 560
+ },
+ "corvano_mx": {
+  "id": "corvano_mx",
+  "label": "Corvano MX, 450 single",
+  "style": "modern 450 cc four-stroke motocross single, four valves, open race silencer (the builder's single_450)",
+  "fuel": "petrol",
+  "cylinders": 1,
+  "litres": 0.45,
+  "idleRpm": 1900,
+  "maxRpm": 12000,
+  "starterRpm": 720,
+  "fireTime": 0.25,
+  "gameTorquePeakNm": 51
  }
 }

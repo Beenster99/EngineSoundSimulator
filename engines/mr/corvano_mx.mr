@@ -1,0 +1,304 @@
+// Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// Open this file in the builder to change it there, or edit it here by hand.
+// engine-builder: {"version":1,"values":{"dieselIdleSpeed":1900,"injection":"common_rail","dieselNoise":1,"exhaustRouting":"single","valves":"4","fuel":"gasoline","impulseResponse":"minimal_muffling_03","limiterTime":0.05,"starterSpeed":720,"camAdvance":0,"idleOpening":0.251,"exhaustVolume":1,"collectorDiameter":45,"pipeLength":900,"timingIdle":6,"timingMax":40,"dragCoefficient":0.6,"frontalArea":0.6,"tireRadius":340,"rollingResistance":80,"brakeForce":0,"name":"Dead Iron Corvano MX, 450 single","layout":"single","bore":96,"stroke":62.1,"rodLength":108.7,"compression":12.5,"redline":12000,"revLimit":12720,"flywheel":1.5,"intakeDuration":238,"exhaustDuration":230,"intakeLift":10,"exhaustLift":8.5,"lobeSeparation":110,"throttleFlow":300,"runnerLength":250,"plenumVolume":1.5,"primaryLength":700,"timingMaxRpm":7000,"mass":183,"finalDrive":3.77,"gears":"5.24, 4.271, 3.589, 3.065, 2.62","clutchTorque":150}}
+
+import "engine_sim.mr"
+
+units units()
+constants constants()
+impulse_response_library ir_lib()
+label cycle(2 * 360 * units.deg)
+
+private node eb_dead_iron_corvano_mx_450_single_wires {
+    output wire1: ignition_wire();
+}
+
+private node eb_dead_iron_corvano_mx_450_single_head {
+    input intake_camshaft;
+    input exhaust_camshaft;
+    input chamber_volume;
+    input intake_runner_volume: 186.9 * units.cc;
+    input intake_runner_cross_section_area: 12.59 * units.cm2;
+    input exhaust_runner_volume: 62.3 * units.cc;
+    input exhaust_runner_cross_section_area: 8.99 * units.cm2;
+    input flow_attenuation: 1.2461;
+    input exhaust_flow_attenuation: 1.2461;
+    input lift_scale: 1.1163;
+    input flip_display: false;
+    alias output __out: head;
+
+    function intake_flow(50 * units.thou)
+    intake_flow
+        .add_flow_sample(0 * lift_scale, 0 * flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 58 * flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 103 * flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 156 * flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 214 * flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 249 * flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 268 * flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 281 * flow_attenuation)
+
+    function exhaust_flow(50 * units.thou)
+    exhaust_flow
+        .add_flow_sample(0 * lift_scale, 0 * exhaust_flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 37 * exhaust_flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 72 * exhaust_flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 113 * exhaust_flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 160 * exhaust_flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 196 * exhaust_flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 222 * exhaust_flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 235 * exhaust_flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 245 * exhaust_flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 246 * exhaust_flow_attenuation)
+
+    generic_cylinder_head head(
+        chamber_volume: chamber_volume,
+        intake_runner_volume: intake_runner_volume,
+        intake_runner_cross_section_area: intake_runner_cross_section_area,
+        exhaust_runner_volume: exhaust_runner_volume,
+        exhaust_runner_cross_section_area: exhaust_runner_cross_section_area,
+        intake_port_flow: intake_flow,
+        exhaust_port_flow: exhaust_flow,
+        valvetrain: standard_valvetrain(
+            intake_camshaft: intake_camshaft,
+            exhaust_camshaft: exhaust_camshaft
+        ),
+        flip_display: flip_display
+    )
+}
+
+private node eb_dead_iron_corvano_mx_450_single_camshaft_0 {
+    input intake_lobe_profile;
+    input exhaust_lobe_profile;
+    input intake_lobe_center;
+    input exhaust_lobe_center;
+    input base_radius;
+    output intake_cam: _intake_cam;
+    output exhaust_cam: _exhaust_cam;
+
+    camshaft_parameters params(advance: 0.0, base_radius: base_radius)
+    camshaft _intake_cam(params, lobe_profile: intake_lobe_profile)
+    camshaft _exhaust_cam(params, lobe_profile: exhaust_lobe_profile)
+
+    label rot360(360 * units.deg)
+    _exhaust_cam
+        .add_lobe(rot360 - exhaust_lobe_center + 0.0 * units.deg) // cylinder 1
+    _intake_cam
+        .add_lobe(rot360 + intake_lobe_center + 0.0 * units.deg) // cylinder 1
+}
+
+public node eb_dead_iron_corvano_mx_450_single_engine {
+    alias output __out: engine;
+
+    engine engine(
+        name: "Dead Iron Corvano MX, 450 single",
+        starter_torque: 68 * units.lb_ft,
+        starter_speed: 720 * units.rpm,
+        redline: 12000 * units.rpm,
+        dyno_min_speed: 1000 * units.rpm,
+        dyno_max_speed: 12000 * units.rpm,
+        fuel: fuel(
+            max_burning_efficiency: 0.9,
+            max_turbulence_effect: 6.0
+        ),
+        throttle_gamma: 2.0,
+        hf_gain: 0.01,
+        noise: 1.0,
+        jitter: 0.4,
+        simulation_frequency: 20000
+    )
+
+    eb_dead_iron_corvano_mx_450_single_wires wires()
+
+    label bore(96.0 * units.mm)
+    label stroke(62.1 * units.mm)
+    label rod_length(108.7 * units.mm)
+    label rod_mass(477 * units.g)
+    label compression_height(36.48 * units.mm)
+    label crank_mass(2.0 * units.kg)
+    label flywheel_mass(1.5 * units.kg)
+    label flywheel_radius(7 * units.inch)
+
+    label crank_moment(disk_moment_of_inertia(mass: crank_mass, radius: stroke / 2))
+    label flywheel_moment(disk_moment_of_inertia(mass: flywheel_mass, radius: flywheel_radius))
+    label other_moment(disk_moment_of_inertia(mass: 2.0 * units.kg, radius: 6.0 * units.cm))
+
+    crankshaft c0(
+        throw: stroke / 2,
+        flywheel_mass: flywheel_mass,
+        mass: crank_mass,
+        friction_torque: 0.9 * units.lb_ft,
+        moment_of_inertia: crank_moment + flywheel_moment + other_moment,
+        position_x: 0.0,
+        position_y: 0.0,
+        tdc: 90 * units.deg
+    )
+
+    // Firing order 1
+    rod_journal rj1(angle: 0.0 * units.deg)
+    c0
+        .add_rod_journal(rj1)
+
+    piston_parameters piston_params(
+        mass: 348 * units.g,
+        compression_height: compression_height,
+        wrist_pin_position: 0.0,
+        displacement: 0.0
+    )
+
+    connecting_rod_parameters cr_params(
+        mass: rod_mass,
+        moment_of_inertia: rod_moment_of_inertia(mass: rod_mass, length: rod_length),
+        center_of_mass: 0.0,
+        length: rod_length
+    )
+
+    cylinder_bank_parameters bank_params(
+        bore: bore,
+        deck_height: stroke / 2 + rod_length + compression_height
+    )
+
+    intake intake(
+        plenum_volume: 1.5 * units.L,
+        plenum_cross_section_area: 10.0 * units.cm2,
+        intake_flow_rate: k_carb(300.0),
+        runner_flow_rate: k_carb(377.6),
+        runner_length: 250.0 * units.mm,
+        idle_flow_rate: k_carb(0.0),
+        molecular_afr: 12.5,
+        idle_throttle_plate_position: 0.99749,
+        velocity_decay: 0.5
+    )
+
+    exhaust_system_parameters es_params(
+        outlet_flow_rate: k_carb(261.0),
+        primary_tube_length: 700.0 * units.mm,
+        primary_flow_rate: k_carb(728.2),
+        collector_cross_section_area: circle_area(22.5 * units.mm),
+        velocity_decay: 0.8,
+        volume: 9.0 * units.L
+    )
+
+    exhaust_system exhaust0(
+        es_params,
+        length: 900.0 * units.mm,
+        audio_volume: 1.0,
+        impulse_response: ir_lib.minimal_muffling_03
+    )
+
+    harmonic_cam_lobe intake_lobe(
+        duration_at_50_thou: 238.0 * units.deg,
+        gamma: 1.1,
+        lift: 10.0 * units.mm,
+        steps: 100
+    )
+    harmonic_cam_lobe exhaust_lobe(
+        duration_at_50_thou: 230.0 * units.deg,
+        gamma: 1.1,
+        lift: 8.5 * units.mm,
+        steps: 100
+    )
+
+    eb_dead_iron_corvano_mx_450_single_camshaft_0 camshaft0(
+        intake_lobe_profile: intake_lobe,
+        exhaust_lobe_profile: exhaust_lobe,
+        intake_lobe_center: 110.0 * units.deg,
+        exhaust_lobe_center: 110.0 * units.deg,
+        base_radius: 19.2 * units.mm
+    )
+
+    cylinder_bank b0(bank_params, angle: 0.0 * units.deg)
+    b0
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.05)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj1,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire1,
+            primary_length: 12.0 * units.mm,
+            sound_attenuation: 0.95
+        )
+        .set_cylinder_head(eb_dead_iron_corvano_mx_450_single_head(
+            chamber_volume: 39.09 * units.cc,
+            intake_camshaft: camshaft0.intake_cam,
+            exhaust_camshaft: camshaft0.exhaust_cam,
+            flip_display: false
+        ))
+    engine.add_cylinder_bank(b0)
+
+    engine.add_crankshaft(c0)
+
+    function timing_curve(1000 * units.rpm)
+    timing_curve
+        .add_sample(0 * units.rpm, 6.0 * units.deg)
+        .add_sample(500 * units.rpm, 6.0 * units.deg)
+        .add_sample(1000 * units.rpm, 6.0 * units.deg)
+        .add_sample(1500 * units.rpm, 8.83 * units.deg)
+        .add_sample(2000 * units.rpm, 11.67 * units.deg)
+        .add_sample(2500 * units.rpm, 14.5 * units.deg)
+        .add_sample(3000 * units.rpm, 17.33 * units.deg)
+        .add_sample(3500 * units.rpm, 20.17 * units.deg)
+        .add_sample(4000 * units.rpm, 23.0 * units.deg)
+        .add_sample(4500 * units.rpm, 25.83 * units.deg)
+        .add_sample(5000 * units.rpm, 28.67 * units.deg)
+        .add_sample(5500 * units.rpm, 31.5 * units.deg)
+        .add_sample(6000 * units.rpm, 34.33 * units.deg)
+        .add_sample(6500 * units.rpm, 37.17 * units.deg)
+        .add_sample(7000 * units.rpm, 40.0 * units.deg)
+        .add_sample(7500 * units.rpm, 40.0 * units.deg)
+        .add_sample(8000 * units.rpm, 40.0 * units.deg)
+        .add_sample(8500 * units.rpm, 40.0 * units.deg)
+        .add_sample(9000 * units.rpm, 40.0 * units.deg)
+        .add_sample(9500 * units.rpm, 40.0 * units.deg)
+        .add_sample(10000 * units.rpm, 40.0 * units.deg)
+        .add_sample(10500 * units.rpm, 40.0 * units.deg)
+        .add_sample(11000 * units.rpm, 40.0 * units.deg)
+        .add_sample(11500 * units.rpm, 40.0 * units.deg)
+        .add_sample(12000 * units.rpm, 40.0 * units.deg)
+        .add_sample(12500 * units.rpm, 40.0 * units.deg)
+        .add_sample(13000 * units.rpm, 40.0 * units.deg)
+        .add_sample(13500 * units.rpm, 40.0 * units.deg)
+        .add_sample(14000 * units.rpm, 40.0 * units.deg)
+        .add_sample(14500 * units.rpm, 40.0 * units.deg)
+
+    ignition_module ignition(
+        timing_curve: timing_curve,
+        rev_limit: 12720 * units.rpm,
+        limiter_duration: 0.05 * units.sec
+    )
+    ignition
+        .connect_wire(wires.wire1, 0.0 * units.deg)
+    engine.add_ignition_module(ignition)
+}
+
+private node eb_dead_iron_corvano_mx_450_single_vehicle {
+    alias output __out:
+        vehicle(
+            mass: 183.0 * units.kg,
+            drag_coefficient: 0.6,
+            cross_sectional_area: 0.6 * units.m2,
+            diff_ratio: 3.77,
+            tire_radius: 340.0 * units.mm,
+            rolling_resistance: 80.0 * units.N,
+            max_brake_force: 0.0 * units.N
+        );
+}
+
+private node eb_dead_iron_corvano_mx_450_single_transmission {
+    alias output __out:
+        transmission(max_clutch_torque: 150.0 * units.Nm)
+            .add_gear(5.24)
+            .add_gear(4.271)
+            .add_gear(3.589)
+            .add_gear(3.065)
+            .add_gear(2.62);
+}
+
+public node main {
+    set_engine(eb_dead_iron_corvano_mx_450_single_engine())
+    set_transmission(eb_dead_iron_corvano_mx_450_single_transmission())
+    set_vehicle(eb_dead_iron_corvano_mx_450_single_vehicle())
+}
