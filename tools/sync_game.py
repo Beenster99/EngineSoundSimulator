@@ -5,7 +5,8 @@
 
 Writes game/dead-iron-engines.json: for every vehicle with an engine, its
 cylinders, fuel, idle and governed speed, torque curve, turbo, starter,
-mass and gearing (Data/Sim/Vehicles/<kind>.json; the motorbikes from Data/Bikes/<id>/ride.json), plus the git commit it
+mass and gearing (Data/Sim/Vehicles/<kind>.json; the motorbikes from Data/Bikes/<id>/ride.json and
+Tools/bikes/bought/<id>/ride.json), plus the git commit it
 came from. Nothing in Dead Iron UE is changed.
 """
 import argparse, json, subprocess, pathlib
@@ -52,7 +53,9 @@ def main():
             v.setdefault("alternatives", {})[alt] = engine_facts(block["engine"])
         vehicles[kind] = v
     # The motorbikes (Data/Bikes/<id>/ride.json, Docs/Bikes.md): Torque Shed's ride spec, its engine put the same way.
-    for f in sorted((root / "Data/Bikes").glob("*/ride.json")):
+    # The bought bikes' rides are committed under Tools/bikes/bought (their models stay on the PC).
+    rides = sorted((root / "Data/Bikes").glob("*/ride.json")) + sorted((root / "Tools/bikes/bought").glob("*/ride.json"))
+    for f in rides:
         d = json.loads(f.read_text())
         e = d["engine"]
         curve = [[0, 0]] + [[r, n] for r, n in zip(e["rpm"], e["nm"])]

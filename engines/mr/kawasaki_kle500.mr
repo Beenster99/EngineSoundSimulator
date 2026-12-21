@@ -1,0 +1,318 @@
+// Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// Open this file in the builder to change it there, or edit it here by hand.
+// engine-builder: {"version":1,"values":{"dieselIdleSpeed":1300,"injection":"common_rail","dieselNoise":1,"exhaustRouting":"single","valves":"4","fuel":"gasoline","impulseResponse":"mild_exhaust_0","limiterTime":0.05,"starterSpeed":720,"camAdvance":0,"idleOpening":0.181,"exhaustVolume":1,"collectorDiameter":42,"pipeLength":1100,"timingIdle":6,"timingMax":38,"dragCoefficient":0.6,"frontalArea":0.7,"tireRadius":307,"rollingResistance":90,"brakeForce":0,"name":"Dead Iron Kawasaki KLE500, 451 parallel twin","layout":"inline2_180","bore":70,"stroke":58.6,"rodLength":102.6,"compression":11.3,"redline":10500,"revLimit":11130,"flywheel":1.2,"intakeDuration":228,"exhaustDuration":224,"intakeLift":8,"exhaustLift":7.2,"lobeSeparation":110,"throttleFlow":320,"runnerLength":250,"plenumVolume":1.5,"primaryLength":650,"timingMaxRpm":7500,"mass":269,"finalDrive":3.2143,"gears":"5.943, 4.172, 3.285, 2.705, 2.341, 2.104","clutchTorque":130}}
+
+import "engine_sim.mr"
+
+units units()
+constants constants()
+impulse_response_library ir_lib()
+label cycle(2 * 360 * units.deg)
+
+private node eb_dead_iron_kawasaki_kle500_451_parallel_twin_wires {
+    output wire1: ignition_wire();
+    output wire2: ignition_wire();
+}
+
+private node eb_dead_iron_kawasaki_kle500_451_parallel_twin_head {
+    input intake_camshaft;
+    input exhaust_camshaft;
+    input chamber_volume;
+    input intake_runner_volume: 99.4 * units.cc;
+    input intake_runner_cross_section_area: 6.31 * units.cm2;
+    input exhaust_runner_volume: 33.1 * units.cc;
+    input exhaust_runner_cross_section_area: 5.0 * units.cm2;
+    input flow_attenuation: 0.6625;
+    input exhaust_flow_attenuation: 0.6625;
+    input lift_scale: 0.814;
+    input flip_display: false;
+    alias output __out: head;
+
+    function intake_flow(50 * units.thou)
+    intake_flow
+        .add_flow_sample(0 * lift_scale, 0 * flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 58 * flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 103 * flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 156 * flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 214 * flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 249 * flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 268 * flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 281 * flow_attenuation)
+
+    function exhaust_flow(50 * units.thou)
+    exhaust_flow
+        .add_flow_sample(0 * lift_scale, 0 * exhaust_flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 37 * exhaust_flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 72 * exhaust_flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 113 * exhaust_flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 160 * exhaust_flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 196 * exhaust_flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 222 * exhaust_flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 235 * exhaust_flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 245 * exhaust_flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 246 * exhaust_flow_attenuation)
+
+    generic_cylinder_head head(
+        chamber_volume: chamber_volume,
+        intake_runner_volume: intake_runner_volume,
+        intake_runner_cross_section_area: intake_runner_cross_section_area,
+        exhaust_runner_volume: exhaust_runner_volume,
+        exhaust_runner_cross_section_area: exhaust_runner_cross_section_area,
+        intake_port_flow: intake_flow,
+        exhaust_port_flow: exhaust_flow,
+        valvetrain: standard_valvetrain(
+            intake_camshaft: intake_camshaft,
+            exhaust_camshaft: exhaust_camshaft
+        ),
+        flip_display: flip_display
+    )
+}
+
+private node eb_dead_iron_kawasaki_kle500_451_parallel_twin_camshaft_0 {
+    input intake_lobe_profile;
+    input exhaust_lobe_profile;
+    input intake_lobe_center;
+    input exhaust_lobe_center;
+    input base_radius;
+    output intake_cam: _intake_cam;
+    output exhaust_cam: _exhaust_cam;
+
+    camshaft_parameters params(advance: 0.0, base_radius: base_radius)
+    camshaft _intake_cam(params, lobe_profile: intake_lobe_profile)
+    camshaft _exhaust_cam(params, lobe_profile: exhaust_lobe_profile)
+
+    label rot360(360 * units.deg)
+    _exhaust_cam
+        .add_lobe(rot360 - exhaust_lobe_center + 0.0 * units.deg) // cylinder 1
+        .add_lobe(rot360 - exhaust_lobe_center + 180.0 * units.deg) // cylinder 2
+    _intake_cam
+        .add_lobe(rot360 + intake_lobe_center + 0.0 * units.deg) // cylinder 1
+        .add_lobe(rot360 + intake_lobe_center + 180.0 * units.deg) // cylinder 2
+}
+
+public node eb_dead_iron_kawasaki_kle500_451_parallel_twin_engine {
+    alias output __out: engine;
+
+    engine engine(
+        name: "Dead Iron Kawasaki KLE500, 451 parallel twin",
+        starter_torque: 68 * units.lb_ft,
+        starter_speed: 720 * units.rpm,
+        redline: 10500 * units.rpm,
+        dyno_min_speed: 1000 * units.rpm,
+        dyno_max_speed: 10500 * units.rpm,
+        fuel: fuel(
+            max_burning_efficiency: 0.9,
+            max_turbulence_effect: 5.6
+        ),
+        throttle_gamma: 2.0,
+        hf_gain: 0.01,
+        noise: 1.0,
+        jitter: 0.4,
+        simulation_frequency: 20000
+    )
+
+    eb_dead_iron_kawasaki_kle500_451_parallel_twin_wires wires()
+
+    label bore(70.0 * units.mm)
+    label stroke(58.6 * units.mm)
+    label rod_length(102.6 * units.mm)
+    label rod_mass(239 * units.g)
+    label compression_height(26.6 * units.mm)
+    label crank_mass(3.41 * units.kg)
+    label flywheel_mass(1.2 * units.kg)
+    label flywheel_radius(7 * units.inch)
+
+    label crank_moment(disk_moment_of_inertia(mass: crank_mass, radius: stroke / 2))
+    label flywheel_moment(disk_moment_of_inertia(mass: flywheel_mass, radius: flywheel_radius))
+    label other_moment(disk_moment_of_inertia(mass: 3.0 * units.kg, radius: 6.0 * units.cm))
+
+    crankshaft c0(
+        throw: stroke / 2,
+        flywheel_mass: flywheel_mass,
+        mass: crank_mass,
+        friction_torque: 0.9 * units.lb_ft,
+        moment_of_inertia: crank_moment + flywheel_moment + other_moment,
+        position_x: 0.0,
+        position_y: 0.0,
+        tdc: 90 * units.deg
+    )
+
+    // Firing order 1-2, at 0, 180 degrees
+    rod_journal rj1(angle: 0.0 * units.deg)
+    rod_journal rj2(angle: 180.0 * units.deg)
+    c0
+        .add_rod_journal(rj1)
+        .add_rod_journal(rj2)
+
+    piston_parameters piston_params(
+        mass: 135 * units.g,
+        compression_height: compression_height,
+        wrist_pin_position: 0.0,
+        displacement: 0.0
+    )
+
+    connecting_rod_parameters cr_params(
+        mass: rod_mass,
+        moment_of_inertia: rod_moment_of_inertia(mass: rod_mass, length: rod_length),
+        center_of_mass: 0.0,
+        length: rod_length
+    )
+
+    cylinder_bank_parameters bank_params(
+        bore: bore,
+        deck_height: stroke / 2 + rod_length + compression_height
+    )
+
+    intake intake(
+        plenum_volume: 1.5 * units.L,
+        plenum_cross_section_area: 10.0 * units.cm2,
+        intake_flow_rate: k_carb(320.0),
+        runner_flow_rate: k_carb(165.8),
+        runner_length: 250.0 * units.mm,
+        idle_flow_rate: k_carb(0.0),
+        molecular_afr: 12.5,
+        idle_throttle_plate_position: 0.99819,
+        velocity_decay: 0.5
+    )
+
+    exhaust_system_parameters es_params(
+        outlet_flow_rate: k_carb(261.0),
+        primary_tube_length: 650.0 * units.mm,
+        primary_flow_rate: k_carb(319.7),
+        collector_cross_section_area: circle_area(21.0 * units.mm),
+        velocity_decay: 0.8,
+        volume: 9.0 * units.L
+    )
+
+    exhaust_system exhaust0(
+        es_params,
+        length: 1100.0 * units.mm,
+        audio_volume: 1.0,
+        impulse_response: ir_lib.mild_exhaust_0
+    )
+
+    harmonic_cam_lobe intake_lobe(
+        duration_at_50_thou: 228.0 * units.deg,
+        gamma: 1.1,
+        lift: 8.0 * units.mm,
+        steps: 100
+    )
+    harmonic_cam_lobe exhaust_lobe(
+        duration_at_50_thou: 224.0 * units.deg,
+        gamma: 1.1,
+        lift: 7.2 * units.mm,
+        steps: 100
+    )
+
+    eb_dead_iron_kawasaki_kle500_451_parallel_twin_camshaft_0 camshaft0(
+        intake_lobe_profile: intake_lobe,
+        exhaust_lobe_profile: exhaust_lobe,
+        intake_lobe_center: 110.0 * units.deg,
+        exhaust_lobe_center: 110.0 * units.deg,
+        base_radius: 14.0 * units.mm
+    )
+
+    cylinder_bank b0(bank_params, angle: 0.0 * units.deg)
+    b0
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.05)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj1,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire1,
+            primary_length: 224 * units.mm,
+            sound_attenuation: 0.95
+        )
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.08)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj2,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire2,
+            primary_length: 112 * units.mm,
+            sound_attenuation: 1
+        )
+        .set_cylinder_head(eb_dead_iron_kawasaki_kle500_451_parallel_twin_head(
+            chamber_volume: 21.9 * units.cc,
+            intake_camshaft: camshaft0.intake_cam,
+            exhaust_camshaft: camshaft0.exhaust_cam,
+            flip_display: false
+        ))
+    engine.add_cylinder_bank(b0)
+
+    engine.add_crankshaft(c0)
+
+    function timing_curve(1000 * units.rpm)
+    timing_curve
+        .add_sample(0 * units.rpm, 6.0 * units.deg)
+        .add_sample(500 * units.rpm, 6.0 * units.deg)
+        .add_sample(1000 * units.rpm, 6.0 * units.deg)
+        .add_sample(1500 * units.rpm, 8.46 * units.deg)
+        .add_sample(2000 * units.rpm, 10.92 * units.deg)
+        .add_sample(2500 * units.rpm, 13.38 * units.deg)
+        .add_sample(3000 * units.rpm, 15.85 * units.deg)
+        .add_sample(3500 * units.rpm, 18.31 * units.deg)
+        .add_sample(4000 * units.rpm, 20.77 * units.deg)
+        .add_sample(4500 * units.rpm, 23.23 * units.deg)
+        .add_sample(5000 * units.rpm, 25.69 * units.deg)
+        .add_sample(5500 * units.rpm, 28.15 * units.deg)
+        .add_sample(6000 * units.rpm, 30.62 * units.deg)
+        .add_sample(6500 * units.rpm, 33.08 * units.deg)
+        .add_sample(7000 * units.rpm, 35.54 * units.deg)
+        .add_sample(7500 * units.rpm, 38.0 * units.deg)
+        .add_sample(8000 * units.rpm, 38.0 * units.deg)
+        .add_sample(8500 * units.rpm, 38.0 * units.deg)
+        .add_sample(9000 * units.rpm, 38.0 * units.deg)
+        .add_sample(9500 * units.rpm, 38.0 * units.deg)
+        .add_sample(10000 * units.rpm, 38.0 * units.deg)
+        .add_sample(10500 * units.rpm, 38.0 * units.deg)
+        .add_sample(11000 * units.rpm, 38.0 * units.deg)
+        .add_sample(11500 * units.rpm, 38.0 * units.deg)
+        .add_sample(12000 * units.rpm, 38.0 * units.deg)
+        .add_sample(12500 * units.rpm, 38.0 * units.deg)
+        .add_sample(13000 * units.rpm, 38.0 * units.deg)
+
+    ignition_module ignition(
+        timing_curve: timing_curve,
+        rev_limit: 11130 * units.rpm,
+        limiter_duration: 0.05 * units.sec
+    )
+    ignition
+        .connect_wire(wires.wire1, 0.0 * units.deg)
+        .connect_wire(wires.wire2, 180.0 * units.deg)
+    engine.add_ignition_module(ignition)
+}
+
+private node eb_dead_iron_kawasaki_kle500_451_parallel_twin_vehicle {
+    alias output __out:
+        vehicle(
+            mass: 269.0 * units.kg,
+            drag_coefficient: 0.6,
+            cross_sectional_area: 0.7 * units.m2,
+            diff_ratio: 3.214,
+            tire_radius: 307.0 * units.mm,
+            rolling_resistance: 90.0 * units.N,
+            max_brake_force: 0.0 * units.N
+        );
+}
+
+private node eb_dead_iron_kawasaki_kle500_451_parallel_twin_transmission {
+    alias output __out:
+        transmission(max_clutch_torque: 130.0 * units.Nm)
+            .add_gear(5.943)
+            .add_gear(4.172)
+            .add_gear(3.285)
+            .add_gear(2.705)
+            .add_gear(2.341)
+            .add_gear(2.104);
+}
+
+public node main {
+    set_engine(eb_dead_iron_kawasaki_kle500_451_parallel_twin_engine())
+    set_transmission(eb_dead_iron_kawasaki_kle500_451_parallel_twin_transmission())
+    set_vehicle(eb_dead_iron_kawasaki_kle500_451_parallel_twin_vehicle())
+}

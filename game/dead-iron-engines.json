@@ -1,6 +1,6 @@
 {
  "_about": "Engine facts copied from Dead Iron UE (Data/Sim/Vehicles) by tools/sync_game.py. Do not edit by hand.",
- "commit": "100ab5bf18db89b6be009cbca0878bfab19d6632",
+ "commit": "205151fcb69e0417f5048a2538b2f6fc90ee7ea1",
  "vehicles": {
   "carrier": {
    "name": "Lomond Carrier: six-wheeled lorry with a deck and ramps",
@@ -90,7 +90,7 @@
     1.51,
     1
    ],
-   "axle": 12.3,
+   "axle": 8.6,
    "engine": {
     "fuel": "diesel",
     "cylinders": 8,
@@ -233,7 +233,7 @@
   "gunner": {
    "name": "Morvern Gunner: one-tonne forward-control gun tractor, V8 petrol",
    "mass": 1924,
-   "wheelRadius": 0.61,
+   "wheelRadius": 0.445,
    "gears": [
     6.49,
     4.07,
@@ -243,46 +243,50 @@
    ],
    "axle": 8.87,
    "engine": {
-    "fuel": "diesel",
-    "cylinders": 6,
-    "idleRpm": 560,
-    "maxRpm": 2700,
+    "fuel": "petrol",
+    "cylinders": 8,
+    "idleRpm": 650,
+    "maxRpm": 4800,
     "torqueCurve": [
      [
       0,
       0
      ],
      [
-      150,
-      145
-     ],
-     [
       300,
-      335
+      110
      ],
      [
-      600,
-      465
+      700,
+      190
      ],
      [
-      1000,
-      535
+      1200,
+      232
      ],
      [
-      1400,
-      560
+      1800,
+      252
      ],
      [
-      2000,
-      510
+      2500,
+      262
      ],
      [
-      2600,
-      410
+      3200,
+      252
      ],
      [
-      3000,
-      300
+      4000,
+      226
+     ],
+     [
+      4600,
+      192
+     ],
+     [
+      5000,
+      150
      ]
     ],
     "turbo": {
@@ -293,15 +297,15 @@
      "fall": 1.5
     },
     "starter": {
-     "torque": 330,
-     "freeRpm": 260,
-     "fireRpm": 120,
-     "fireTime": 0.7
+     "torque": 150,
+     "freeRpm": 280,
+     "fireRpm": 130,
+     "fireTime": 0.6
     },
-    "inertia": 2,
+    "inertia": 0.45,
     "peakTorque": {
-     "rpm": 1400,
-     "nm": 560
+     "rpm": 2500,
+     "nm": 262
     }
    }
   },
@@ -602,82 +606,6 @@
     }
    }
   },
-  "thane": {
-   "name": "Torridon Thane: tank (tracks as instanced road wheels and plates)",
-   "mass": 55000,
-   "wheelRadius": 0.4,
-   "gears": [
-    8.64,
-    5.61,
-    3.64,
-    2.37,
-    1.54,
-    1
-   ],
-   "axle": 6.6,
-   "engine": {
-    "fuel": "diesel",
-    "cylinders": 6,
-    "idleRpm": 600,
-    "maxRpm": 2200,
-    "torqueCurve": [
-     [
-      0,
-      0
-     ],
-     [
-      200,
-      600
-     ],
-     [
-      500,
-      1500
-     ],
-     [
-      900,
-      2300
-     ],
-     [
-      1400,
-      2650
-     ],
-     [
-      1800,
-      2620
-     ],
-     [
-      2100,
-      2540
-     ],
-     [
-      2300,
-      2100
-     ],
-     [
-      2500,
-      1100
-     ]
-    ],
-    "turbo": {
-     "gain": 0,
-     "spoolRpm": 900,
-     "fullRpm": 1400,
-     "rise": 0.7,
-     "fall": 1.5
-    },
-    "starter": {
-     "torque": 1500,
-     "freeRpm": 240,
-     "fireRpm": 110,
-     "fireTime": 0.8
-    },
-    "inertia": 7,
-    "peakTorque": {
-     "rpm": 1400,
-     "nm": 2650
-    }
-   }
-  },
   "wayfarer": {
    "name": "Kintail Wayfarer: four-door wagon, V8 diesel",
    "mass": 1950,
@@ -830,6 +758,329 @@
     "peakTorque": {
      "rpm": 7000,
      "nm": 51
+    }
+   }
+  },
+  "ducati_multistrada_v4": {
+   "name": "Ducati Multistrada V4 S",
+   "bike": true,
+   "mass": 315.0,
+   "wheelRadius": 0.308,
+   "gears": [
+    4.559,
+    3.488,
+    2.801,
+    2.376,
+    2.057,
+    1.8
+   ],
+   "axle": 2.7333,
+   "engine": {
+    "fuel": "petrol",
+    "cylinders": 4,
+    "idleRpm": 1300.0,
+    "maxRpm": 11500.0,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      1500,
+      68
+     ],
+     [
+      2500,
+      82
+     ],
+     [
+      3500,
+      92
+     ],
+     [
+      4500,
+      100
+     ],
+     [
+      5500,
+      106
+     ],
+     [
+      6500,
+      111
+     ],
+     [
+      7500,
+      116
+     ],
+     [
+      8500,
+      121
+     ],
+     [
+      9000,
+      124
+     ],
+     [
+      9750,
+      122
+     ],
+     [
+      10750,
+      113
+     ],
+     [
+      11500,
+      102
+     ]
+    ],
+    "starter": {
+     "torque": 9,
+     "freeRpm": 1100,
+     "fireRpm": 500,
+     "fireTime": 0.25
+    },
+    "peakTorque": {
+     "rpm": 9000,
+     "nm": 124
+    }
+   }
+  },
+  "kawasaki_kle500": {
+   "name": "Kawasaki KLE500",
+   "bike": true,
+   "mass": 269.0,
+   "wheelRadius": 0.307,
+   "gears": [
+    5.943,
+    4.172,
+    3.285,
+    2.705,
+    2.341,
+    2.104
+   ],
+   "axle": 3.2143,
+   "engine": {
+    "fuel": "petrol",
+    "cylinders": 2,
+    "idleRpm": 1300.0,
+    "maxRpm": 10500.0,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      1500,
+      26
+     ],
+     [
+      2500,
+      31
+     ],
+     [
+      3500,
+      35
+     ],
+     [
+      4500,
+      38
+     ],
+     [
+      5500,
+      40
+     ],
+     [
+      6500,
+      42
+     ],
+     [
+      7500,
+      42.6
+     ],
+     [
+      8500,
+      38.5
+     ],
+     [
+      9000,
+      35.4
+     ],
+     [
+      10000,
+      30
+     ],
+     [
+      10500,
+      26
+     ]
+    ],
+    "starter": {
+     "torque": 9,
+     "freeRpm": 1100,
+     "fireRpm": 500,
+     "fireTime": 0.25
+    },
+    "peakTorque": {
+     "rpm": 7500,
+     "nm": 42.6
+    }
+   }
+  },
+  "kawasaki_klr650": {
+   "name": "Kawasaki KLR650",
+   "bike": true,
+   "mass": 282.0,
+   "wheelRadius": 0.323,
+   "gears": [
+    5.296,
+    3.405,
+    2.579,
+    2.168,
+    1.875
+   ],
+   "axle": 2.8667,
+   "engine": {
+    "fuel": "petrol",
+    "cylinders": 1,
+    "idleRpm": 1300.0,
+    "maxRpm": 7500.0,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      1500,
+      38
+     ],
+     [
+      2000,
+      44
+     ],
+     [
+      2500,
+      48
+     ],
+     [
+      3500,
+      52
+     ],
+     [
+      4500,
+      53
+     ],
+     [
+      5000,
+      52
+     ],
+     [
+      5500,
+      50
+     ],
+     [
+      6000,
+      46
+     ],
+     [
+      6500,
+      41
+     ],
+     [
+      7500,
+      33
+     ]
+    ],
+    "starter": {
+     "torque": 9,
+     "freeRpm": 1100,
+     "fireRpm": 500,
+     "fireTime": 0.25
+    },
+    "peakTorque": {
+     "rpm": 4500,
+     "nm": 53
+    }
+   }
+  },
+  "ktm_1390sa": {
+   "name": "KTM 1390 Super Adventure S",
+   "bike": true,
+   "mass": 320.0,
+   "wheelRadius": 0.317,
+   "gears": [
+    4.908,
+    3.576,
+    2.713,
+    2.147,
+    1.824,
+    1.596
+   ],
+   "axle": 2.4706,
+   "engine": {
+    "fuel": "petrol",
+    "cylinders": 2,
+    "idleRpm": 1400.0,
+    "maxRpm": 10000.0,
+    "torqueCurve": [
+     [
+      0,
+      0
+     ],
+     [
+      1500,
+      85
+     ],
+     [
+      2500,
+      100
+     ],
+     [
+      3500,
+      112
+     ],
+     [
+      4500,
+      122
+     ],
+     [
+      5500,
+      130
+     ],
+     [
+      6500,
+      137
+     ],
+     [
+      7500,
+      143
+     ],
+     [
+      8000,
+      145
+     ],
+     [
+      8500,
+      143
+     ],
+     [
+      9500,
+      128
+     ],
+     [
+      10000,
+      118
+     ]
+    ],
+    "starter": {
+     "torque": 9,
+     "freeRpm": 1100,
+     "fireRpm": 500,
+     "fireTime": 0.25
+    },
+    "peakTorque": {
+     "rpm": 8000,
+     "nm": 145
     }
    }
   }
