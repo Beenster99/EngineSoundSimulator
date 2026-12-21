@@ -141,5 +141,70 @@
   "starterRpm": 170,
   "fireTime": 0.7,
   "gameTorquePeakNm": 560
+ },
+ "corvano_mx": {
+  "id": "corvano_mx",
+  "label": "Corvano MX, 450 single",
+  "style": "modern 450 cc four-stroke motocross single, four valves, open race silencer (the builder's single_450)",
+  "fuel": "petrol",
+  "cylinders": 1,
+  "litres": 0.45,
+  "idleRpm": 1900,
+  "maxRpm": 12000,
+  "starterRpm": 720,
+  "fireTime": 0.25,
+  "gameTorquePeakNm": 51
+ },
+ "kawasaki_kle500": {
+  "id": "kawasaki_kle500",
+  "label": "Kawasaki KLE500, 451 parallel twin",
+  "style": "2026 Kawasaki KLE500: 451 cc liquid-cooled DOHC eight-valve parallel twin, 180 degree crank (Ninja 500 engine), road silencer",
+  "fuel": "petrol",
+  "cylinders": 2,
+  "litres": 0.45,
+  "idleRpm": 1300,
+  "maxRpm": 10500,
+  "starterRpm": 720,
+  "fireTime": 0.25,
+  "gameTorquePeakNm": 42.6
+ },
+ "kawasaki_klr650": {
+  "id": "kawasaki_klr650",
+  "label": "Kawasaki KLR650, 652 single",
+  "style": "2023 Kawasaki KLR650: 652 cc liquid-cooled DOHC four-valve single, balancer shafts, heavy flywheel, stock silencer",
+  "fuel": "petrol",
+  "cylinders": 1,
+  "litres": 0.65,
+  "idleRpm": 1300,
+  "maxRpm": 7500,
+  "starterRpm": 720,
+  "fireTime": 0.25,
+  "gameTorquePeakNm": 53
+ },
+ "ducati_multistrada_v4": {
+  "id": "ducati_multistrada_v4",
+  "label": "Ducati Multistrada V4 S, 1158 V4",
+  "style": "2024 Ducati Multistrada V4 S: V4 Granturismo 1158 cc 90 degree V4, counter-rotating crank with 70 degree offset pins (Twin Pulse firing), road silencer",
+  "fuel": "petrol",
+  "cylinders": 4,
+  "litres": 1.16,
+  "idleRpm": 1300,
+  "maxRpm": 11500,
+  "starterRpm": 720,
+  "fireTime": 0.25,
+  "gameTorquePeakNm": 124
+ },
+ "ktm_1390sa": {
+  "id": "ktm_1390sa",
+  "label": "KTM 1390 Super Adventure S, 1350 V-twin",
+  "style": "2026 KTM 1390 Super Adventure S: LC8 1350 cc 75 degree V-twin (built as the builder's 90 degree shared-pin twin, the nearest firing it has), road silencer",
+  "fuel": "petrol",
+  "cylinders": 2,
+  "litres": 1.35,
+  "idleRpm": 1400,
+  "maxRpm": 10000,
+  "starterRpm": 720,
+  "fireTime": 0.25,
+  "gameTorquePeakNm": 145
  }
 }

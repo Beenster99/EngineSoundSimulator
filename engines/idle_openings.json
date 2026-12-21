@@ -1,4 +1,9 @@
 {
  "scout": 0.451,
- "gunner": 0.544
+ "gunner": 0.544,
+ "corvano_mx": 0.251,
+ "kawasaki_kle500": 0.181,
+ "kawasaki_klr650": 0.204,
+ "ducati_multistrada_v4": 0.181,
+ "ktm_1390sa": 0.181
 }

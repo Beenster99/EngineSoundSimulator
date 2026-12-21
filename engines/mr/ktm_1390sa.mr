@@ -1,0 +1,353 @@
+// Made with the Engine Simulator engine builder (tools/engine-builder/index.html).
+// Open this file in the builder to change it there, or edit it here by hand.
+// engine-builder: {"version":1,"values":{"dieselIdleSpeed":1400,"injection":"common_rail","dieselNoise":1,"exhaustRouting":"single","valves":"4","fuel":"gasoline","impulseResponse":"mild_exhaust_0","limiterTime":0.05,"starterSpeed":720,"camAdvance":0,"idleOpening":0.181,"exhaustVolume":1,"collectorDiameter":55,"pipeLength":1300,"timingIdle":6,"timingMax":38,"dragCoefficient":0.6,"frontalArea":0.7,"tireRadius":317,"rollingResistance":90,"brakeForce":0,"name":"Dead Iron KTM 1390 Super Adventure S, 1350 V-twin","layout":"vtwin_90","bore":110,"stroke":71,"rodLength":124.3,"compression":13.1,"redline":10000,"revLimit":10600,"flywheel":3,"intakeDuration":236,"exhaustDuration":232,"intakeLift":11.5,"exhaustLift":9.5,"lobeSeparation":110,"throttleFlow":800,"runnerLength":250,"plenumVolume":3,"primaryLength":750,"timingMaxRpm":7500,"mass":320,"finalDrive":2.4706,"gears":"4.908, 3.576, 2.713, 2.147, 1.824, 1.596","clutchTorque":440}}
+
+import "engine_sim.mr"
+
+units units()
+constants constants()
+impulse_response_library ir_lib()
+label cycle(2 * 360 * units.deg)
+
+private node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_wires {
+    output wire1: ignition_wire();
+    output wire2: ignition_wire();
+}
+
+private node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_head {
+    input intake_camshaft;
+    input exhaust_camshaft;
+    input chamber_volume;
+    input intake_runner_volume: 245.4 * units.cc;
+    input intake_runner_cross_section_area: 18.89 * units.cm2;
+    input exhaust_runner_volume: 81.8 * units.cc;
+    input exhaust_runner_cross_section_area: 13.49 * units.cm2;
+    input flow_attenuation: 1.636;
+    input exhaust_flow_attenuation: 1.636;
+    input lift_scale: 1.2791;
+    input flip_display: false;
+    alias output __out: head;
+
+    function intake_flow(50 * units.thou)
+    intake_flow
+        .add_flow_sample(0 * lift_scale, 0 * flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 58 * flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 103 * flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 156 * flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 214 * flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 249 * flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 268 * flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 280 * flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 281 * flow_attenuation)
+
+    function exhaust_flow(50 * units.thou)
+    exhaust_flow
+        .add_flow_sample(0 * lift_scale, 0 * exhaust_flow_attenuation)
+        .add_flow_sample(50 * lift_scale, 37 * exhaust_flow_attenuation)
+        .add_flow_sample(100 * lift_scale, 72 * exhaust_flow_attenuation)
+        .add_flow_sample(150 * lift_scale, 113 * exhaust_flow_attenuation)
+        .add_flow_sample(200 * lift_scale, 160 * exhaust_flow_attenuation)
+        .add_flow_sample(250 * lift_scale, 196 * exhaust_flow_attenuation)
+        .add_flow_sample(300 * lift_scale, 222 * exhaust_flow_attenuation)
+        .add_flow_sample(350 * lift_scale, 235 * exhaust_flow_attenuation)
+        .add_flow_sample(400 * lift_scale, 245 * exhaust_flow_attenuation)
+        .add_flow_sample(450 * lift_scale, 246 * exhaust_flow_attenuation)
+
+    generic_cylinder_head head(
+        chamber_volume: chamber_volume,
+        intake_runner_volume: intake_runner_volume,
+        intake_runner_cross_section_area: intake_runner_cross_section_area,
+        exhaust_runner_volume: exhaust_runner_volume,
+        exhaust_runner_cross_section_area: exhaust_runner_cross_section_area,
+        intake_port_flow: intake_flow,
+        exhaust_port_flow: exhaust_flow,
+        valvetrain: standard_valvetrain(
+            intake_camshaft: intake_camshaft,
+            exhaust_camshaft: exhaust_camshaft
+        ),
+        flip_display: flip_display
+    )
+}
+
+private node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_camshaft_0 {
+    input intake_lobe_profile;
+    input exhaust_lobe_profile;
+    input intake_lobe_center;
+    input exhaust_lobe_center;
+    input base_radius;
+    output intake_cam: _intake_cam;
+    output exhaust_cam: _exhaust_cam;
+
+    camshaft_parameters params(advance: 0.0, base_radius: base_radius)
+    camshaft _intake_cam(params, lobe_profile: intake_lobe_profile)
+    camshaft _exhaust_cam(params, lobe_profile: exhaust_lobe_profile)
+
+    label rot360(360 * units.deg)
+    _exhaust_cam
+        .add_lobe(rot360 - exhaust_lobe_center + 0.0 * units.deg) // cylinder 1
+    _intake_cam
+        .add_lobe(rot360 + intake_lobe_center + 0.0 * units.deg) // cylinder 1
+}
+
+private node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_camshaft_1 {
+    input intake_lobe_profile;
+    input exhaust_lobe_profile;
+    input intake_lobe_center;
+    input exhaust_lobe_center;
+    input base_radius;
+    output intake_cam: _intake_cam;
+    output exhaust_cam: _exhaust_cam;
+
+    camshaft_parameters params(advance: 0.0, base_radius: base_radius)
+    camshaft _intake_cam(params, lobe_profile: intake_lobe_profile)
+    camshaft _exhaust_cam(params, lobe_profile: exhaust_lobe_profile)
+
+    label rot360(360 * units.deg)
+    _exhaust_cam
+        .add_lobe(rot360 - exhaust_lobe_center + 270.0 * units.deg) // cylinder 2
+    _intake_cam
+        .add_lobe(rot360 + intake_lobe_center + 270.0 * units.deg) // cylinder 2
+}
+
+public node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_engine {
+    alias output __out: engine;
+
+    engine engine(
+        name: "Dead Iron KTM 1390 Super Adventure S, 1350 V-twin",
+        starter_torque: 104 * units.lb_ft,
+        starter_speed: 720 * units.rpm,
+        redline: 10000 * units.rpm,
+        dyno_min_speed: 1000 * units.rpm,
+        dyno_max_speed: 10000 * units.rpm,
+        fuel: fuel(
+            max_burning_efficiency: 0.9,
+            max_turbulence_effect: 5.2
+        ),
+        throttle_gamma: 2.0,
+        hf_gain: 0.01,
+        noise: 1.0,
+        jitter: 0.4,
+        simulation_frequency: 20000
+    )
+
+    eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_wires wires()
+
+    label bore(110.0 * units.mm)
+    label stroke(71.0 * units.mm)
+    label rod_length(124.3 * units.mm)
+    label rod_mass(716 * units.g)
+    label compression_height(41.8 * units.mm)
+    label crank_mass(4.13 * units.kg)
+    label flywheel_mass(3.0 * units.kg)
+    label flywheel_radius(7 * units.inch)
+
+    label crank_moment(disk_moment_of_inertia(mass: crank_mass, radius: stroke / 2))
+    label flywheel_moment(disk_moment_of_inertia(mass: flywheel_mass, radius: flywheel_radius))
+    label other_moment(disk_moment_of_inertia(mass: 3.0 * units.kg, radius: 6.0 * units.cm))
+
+    crankshaft c0(
+        throw: stroke / 2,
+        flywheel_mass: flywheel_mass,
+        mass: crank_mass,
+        friction_torque: 2.7 * units.lb_ft,
+        moment_of_inertia: crank_moment + flywheel_moment + other_moment,
+        position_x: 0.0,
+        position_y: 0.0,
+        tdc: 90 * units.deg
+    )
+
+    // Firing order 1-2, at 0, 270 degrees
+    rod_journal rj1(angle: 315.0 * units.deg)
+    rod_journal rj2(angle: 315.0 * units.deg)
+    c0
+        .add_rod_journal(rj1)
+        .add_rod_journal(rj2)
+
+    piston_parameters piston_params(
+        mass: 523 * units.g,
+        compression_height: compression_height,
+        wrist_pin_position: 0.0,
+        displacement: 0.0
+    )
+
+    connecting_rod_parameters cr_params(
+        mass: rod_mass,
+        moment_of_inertia: rod_moment_of_inertia(mass: rod_mass, length: rod_length),
+        center_of_mass: 0.0,
+        length: rod_length
+    )
+
+    cylinder_bank_parameters bank_params(
+        bore: bore,
+        deck_height: stroke / 2 + rod_length + compression_height
+    )
+
+    intake intake(
+        plenum_volume: 3.0 * units.L,
+        plenum_cross_section_area: 10.8 * units.cm2,
+        intake_flow_rate: k_carb(800.0),
+        runner_flow_rate: k_carb(472.3),
+        runner_length: 250.0 * units.mm,
+        idle_flow_rate: k_carb(0.0),
+        molecular_afr: 12.5,
+        idle_throttle_plate_position: 0.99819,
+        velocity_decay: 0.5
+    )
+
+    exhaust_system_parameters es_params(
+        outlet_flow_rate: k_carb(284.0),
+        primary_tube_length: 750.0 * units.mm,
+        primary_flow_rate: k_carb(910.9),
+        collector_cross_section_area: circle_area(27.5 * units.mm),
+        velocity_decay: 0.8,
+        volume: 12.0 * units.L
+    )
+
+    exhaust_system exhaust0(
+        es_params,
+        length: 1300.0 * units.mm,
+        audio_volume: 1.0,
+        impulse_response: ir_lib.mild_exhaust_0
+    )
+
+    harmonic_cam_lobe intake_lobe(
+        duration_at_50_thou: 236.0 * units.deg,
+        gamma: 1.1,
+        lift: 11.5 * units.mm,
+        steps: 100
+    )
+    harmonic_cam_lobe exhaust_lobe(
+        duration_at_50_thou: 232.0 * units.deg,
+        gamma: 1.1,
+        lift: 9.5 * units.mm,
+        steps: 100
+    )
+
+    eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_camshaft_0 camshaft0(
+        intake_lobe_profile: intake_lobe,
+        exhaust_lobe_profile: exhaust_lobe,
+        intake_lobe_center: 110.0 * units.deg,
+        exhaust_lobe_center: 110.0 * units.deg,
+        base_radius: 22.0 * units.mm
+    )
+
+    cylinder_bank b0(bank_params, angle: -45.0 * units.deg)
+    b0
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.05)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj1,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire1,
+            primary_length: 176 * units.mm,
+            sound_attenuation: 0.95
+        )
+        .set_cylinder_head(eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_head(
+            chamber_volume: 55.76 * units.cc,
+            intake_camshaft: camshaft0.intake_cam,
+            exhaust_camshaft: camshaft0.exhaust_cam,
+            flip_display: false
+        ))
+    engine.add_cylinder_bank(b0)
+
+    eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_camshaft_1 camshaft1(
+        intake_lobe_profile: intake_lobe,
+        exhaust_lobe_profile: exhaust_lobe,
+        intake_lobe_center: 110.0 * units.deg,
+        exhaust_lobe_center: 110.0 * units.deg,
+        base_radius: 22.0 * units.mm
+    )
+
+    cylinder_bank b1(bank_params, angle: 45.0 * units.deg)
+    b1
+        .add_cylinder(
+            piston: piston(piston_params, blowby: k_28inH2O(0.08)),
+            connecting_rod: connecting_rod(cr_params),
+            rod_journal: rj2,
+            intake: intake,
+            exhaust_system: exhaust0,
+            ignition_wire: wires.wire2,
+            primary_length: 176 * units.mm,
+            sound_attenuation: 1
+        )
+        .set_cylinder_head(eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_head(
+            chamber_volume: 55.76 * units.cc,
+            intake_camshaft: camshaft1.intake_cam,
+            exhaust_camshaft: camshaft1.exhaust_cam,
+            flip_display: true
+        ))
+    engine.add_cylinder_bank(b1)
+
+    engine.add_crankshaft(c0)
+
+    function timing_curve(1000 * units.rpm)
+    timing_curve
+        .add_sample(0 * units.rpm, 6.0 * units.deg)
+        .add_sample(500 * units.rpm, 6.0 * units.deg)
+        .add_sample(1000 * units.rpm, 6.0 * units.deg)
+        .add_sample(1500 * units.rpm, 8.46 * units.deg)
+        .add_sample(2000 * units.rpm, 10.92 * units.deg)
+        .add_sample(2500 * units.rpm, 13.38 * units.deg)
+        .add_sample(3000 * units.rpm, 15.85 * units.deg)
+        .add_sample(3500 * units.rpm, 18.31 * units.deg)
+        .add_sample(4000 * units.rpm, 20.77 * units.deg)
+        .add_sample(4500 * units.rpm, 23.23 * units.deg)
+        .add_sample(5000 * units.rpm, 25.69 * units.deg)
+        .add_sample(5500 * units.rpm, 28.15 * units.deg)
+        .add_sample(6000 * units.rpm, 30.62 * units.deg)
+        .add_sample(6500 * units.rpm, 33.08 * units.deg)
+        .add_sample(7000 * units.rpm, 35.54 * units.deg)
+        .add_sample(7500 * units.rpm, 38.0 * units.deg)
+        .add_sample(8000 * units.rpm, 38.0 * units.deg)
+        .add_sample(8500 * units.rpm, 38.0 * units.deg)
+        .add_sample(9000 * units.rpm, 38.0 * units.deg)
+        .add_sample(9500 * units.rpm, 38.0 * units.deg)
+        .add_sample(10000 * units.rpm, 38.0 * units.deg)
+        .add_sample(10500 * units.rpm, 38.0 * units.deg)
+        .add_sample(11000 * units.rpm, 38.0 * units.deg)
+        .add_sample(11500 * units.rpm, 38.0 * units.deg)
+        .add_sample(12000 * units.rpm, 38.0 * units.deg)
+        .add_sample(12500 * units.rpm, 38.0 * units.deg)
+
+    ignition_module ignition(
+        timing_curve: timing_curve,
+        rev_limit: 10600 * units.rpm,
+        limiter_duration: 0.05 * units.sec
+    )
+    ignition
+        .connect_wire(wires.wire1, 0.0 * units.deg)
+        .connect_wire(wires.wire2, 270.0 * units.deg)
+    engine.add_ignition_module(ignition)
+}
+
+private node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_vehicle {
+    alias output __out:
+        vehicle(
+            mass: 320.0 * units.kg,
+            drag_coefficient: 0.6,
+            cross_sectional_area: 0.7 * units.m2,
+            diff_ratio: 2.471,
+            tire_radius: 317.0 * units.mm,
+            rolling_resistance: 90.0 * units.N,
+            max_brake_force: 0.0 * units.N
+        );
+}
+
+private node eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_transmission {
+    alias output __out:
+        transmission(max_clutch_torque: 440.0 * units.Nm)
+            .add_gear(4.908)
+            .add_gear(3.576)
+            .add_gear(2.713)
+            .add_gear(2.147)
+            .add_gear(1.824)
+            .add_gear(1.596);
+}
+
+public node main {
+    set_engine(eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_engine())
+    set_transmission(eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_transmission())
+    set_vehicle(eb_dead_iron_ktm_1390_super_adventure_s_1350_v_twin_vehicle())
+}

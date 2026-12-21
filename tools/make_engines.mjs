@@ -94,7 +94,8 @@ function pipework(text, c, e) {
     const perBank = e.cylinders / banks;
     const spacing = Math.round(c.bore * 1.6);
     let n = 0;
-    text = text.replace(/primary_length: [\d.]+ \* units\.mm/g, () => {
+    // (A single keeps its own long header: there is no bank to step along.)
+    if (e.cylinders > 1) text = text.replace(/primary_length: [\d.]+ \* units\.mm/g, () => {
         const pos = n++ % perBank;
         return `primary_length: ${spacing * (perBank - pos)} * units.mm`;
     });
